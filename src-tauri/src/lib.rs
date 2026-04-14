@@ -1,5 +1,6 @@
 pub mod cache;
 pub mod config;
+pub mod download;
 pub mod source;
 pub mod store;
 pub mod types;
