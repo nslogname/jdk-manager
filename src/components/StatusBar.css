@@ -1,0 +1,87 @@
+.status-bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 16px;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+  min-height: 44px;
+  flex-shrink: 0;
+}
+
+.status-bar__version {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.status-bar__label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-text-muted);
+}
+
+.status-bar__value {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.status-bar__warning {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  font-size: 12px;
+  color: var(--color-warning);
+}
+
+.status-bar__code {
+  font-family: 'SF Mono', 'Fira Code', monospace;
+  font-size: 11px;
+  background: var(--color-surface-raised);
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+}
+
+.status-bar__btn-install {
+  font-size: 12px;
+  padding: 3px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--color-accent);
+  color: #fff;
+  transition: opacity var(--duration-fast) var(--ease-out);
+}
+
+.status-bar__btn-install:hover {
+  opacity: 0.85;
+}
+
+.status-bar__themes {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.status-bar__theme-btn {
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: var(--radius-sm);
+  color: var(--color-text-muted);
+  border: 1px solid transparent;
+  transition: all var(--duration-fast) var(--ease-out);
+  text-transform: capitalize;
+}
+
+.status-bar__theme-btn:hover {
+  color: var(--color-text);
+  border-color: var(--color-border);
+}
+
+.status-bar__theme-btn--active {
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+}
