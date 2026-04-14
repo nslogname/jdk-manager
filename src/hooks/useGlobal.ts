@@ -1,0 +1,95 @@
+import { useState, useEffect, useCallback } from 'react'
+import { api } from '../lib/tauri'
+import type { InstalledJdk } from '../lib/tauri'
+
+export type Theme = 'dark' | 'light' | 'purple'
+
+export interface GlobalState {
+  globalVersion: string | null
+  installed: InstalledJdk[]
+  shimInstalled: boolean
+  shimInPath: boolean
+  pathExportLine: string
+  theme: Theme
+  loading: boolean
+  setGlobalVersion: (version: string) => Promise<void>
+  installShim: () => Promise<void>
+  setTheme: (theme: Theme) => void
+  refresh: () => Promise<void>
+}
+
+const THEME_KEY = 'jdkm-theme'
+
+function getStoredTheme(): Theme {
+  const stored = localStorage.getItem(THEME_KEY)
+  if (stored === 'light' || stored === 'purple') return stored
+  return 'dark'
+}
+
+export function useGlobal(): GlobalState {
+  const [globalVersion, setGlobalVersionState] = useState<string | null>(null)
+  const [installed, setInstalled] = useState<InstalledJdk[]>([])
+  const [shimInstalled, setShimInstalled] = useState(false)
+  const [shimInPath, setShimInPath] = useState(false)
+  const [pathExportLine, setPathExportLine] = useState('')
+  const [theme, setThemeState] = useState<Theme>(getStoredTheme)
+  const [loading, setLoading] = useState(true)
+
+  const refresh = useCallback(async () => {
+    setLoading(true)
+    try {
+      const [ver, installedList, shimOk, exportLine] = await Promise.all([
+        api.getGlobal(),
+        api.listInstalled(),
+        api.getShimStatus(),
+        api.getPathExportLine(),
+      ])
+      setGlobalVersionState(ver)
+      setInstalled(installedList)
+      setShimInstalled(shimOk)
+      setShimInPath(shimOk)
+      setPathExportLine(exportLine)
+    } finally {
+      setLoading(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    refresh()
+  }, [refresh])
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme)
+    localStorage.setItem(THEME_KEY, theme)
+  }, [theme])
+
+  const setGlobalVersion = useCallback(async (version: string) => {
+    await api.setGlobal(version)
+    setGlobalVersionState(version)
+  }, [])
+
+  const installShim = useCallback(async () => {
+    await api.installShimFiles()
+    const shimOk = await api.getShimStatus()
+    setShimInstalled(shimOk)
+    setShimInPath(shimOk)
+  }, [])
+
+  const setTheme = useCallback((t: Theme) => {
+    setThemeState(t)
+  }, [])
+
+  return {
+    globalVersion,
+    installed,
+    shimInstalled,
+    shimInPath,
+    pathExportLine,
+    theme,
+    loading,
+    setGlobalVersion,
+    installShim,
+    setTheme,
+    refresh,
+  }
+}

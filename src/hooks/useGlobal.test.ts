@@ -1,0 +1,83 @@
+import { renderHook, act, waitFor } from '@testing-library/react'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { useGlobal } from './useGlobal'
+import { api } from '../lib/tauri'
+
+vi.mock('../lib/tauri', () => ({
+  api: {
+    getGlobal: vi.fn().mockResolvedValue('21.0.1'),
+    listInstalled: vi.fn().mockResolvedValue([]),
+    getShimStatus: vi.fn().mockResolvedValue(true),
+    getPathExportLine: vi.fn().mockResolvedValue('export PATH="~/.jdkm/bin:$PATH"'),
+    setGlobal: vi.fn().mockResolvedValue(undefined),
+    installShimFiles: vi.fn().mockResolvedValue(undefined),
+  },
+}))
+
+const mockedApi = vi.mocked(api)
+
+describe('useGlobal', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    document.documentElement.removeAttribute('data-theme')
+    vi.clearAllMocks()
+    mockedApi.getGlobal.mockResolvedValue('21.0.1')
+    mockedApi.listInstalled.mockResolvedValue([])
+    mockedApi.getShimStatus.mockResolvedValue(true)
+    mockedApi.getPathExportLine.mockResolvedValue('export PATH="~/.jdkm/bin:$PATH"')
+    mockedApi.setGlobal.mockResolvedValue(undefined)
+    mockedApi.installShimFiles.mockResolvedValue(undefined)
+  })
+
+  it('initializes with loading=true then loading=false after data loads', async () => {
+    const { result } = renderHook(() => useGlobal())
+
+    expect(result.current.loading).toBe(true)
+
+    await waitFor(() => {
+      expect(result.current.loading).toBe(false)
+    })
+
+    expect(result.current.globalVersion).toBe('21.0.1')
+    expect(result.current.shimInstalled).toBe(true)
+    expect(result.current.shimInPath).toBe(true)
+    expect(result.current.pathExportLine).toBe('export PATH="~/.jdkm/bin:$PATH"')
+  })
+
+  it('setGlobalVersion calls api.setGlobal and updates state', async () => {
+    const { result } = renderHook(() => useGlobal())
+
+    await waitFor(() => {
+      expect(result.current.loading).toBe(false)
+    })
+
+    await act(async () => {
+      await result.current.setGlobalVersion('17.0.5')
+    })
+
+    expect(mockedApi.setGlobal).toHaveBeenCalledWith('17.0.5')
+    expect(result.current.globalVersion).toBe('17.0.5')
+  })
+
+  it('setTheme updates document.documentElement data-theme attribute', async () => {
+    const { result } = renderHook(() => useGlobal())
+
+    await waitFor(() => {
+      expect(result.current.loading).toBe(false)
+    })
+
+    act(() => {
+      result.current.setTheme('light')
+    })
+
+    expect(document.documentElement.getAttribute('data-theme')).toBe('light')
+    expect(result.current.theme).toBe('light')
+
+    act(() => {
+      result.current.setTheme('purple')
+    })
+
+    expect(document.documentElement.getAttribute('data-theme')).toBe('purple')
+    expect(result.current.theme).toBe('purple')
+  })
+})
