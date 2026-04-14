@@ -1,0 +1,11 @@
+[package]
+name = "jdkm-shim"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+dirs-next = "2"
+
+[[bin]]
+name = "jdkm-shim"
+path = "src/main.rs"
