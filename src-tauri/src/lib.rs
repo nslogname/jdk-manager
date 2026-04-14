@@ -1,6 +1,7 @@
 pub mod cache;
 pub mod config;
 pub mod download;
+pub mod shim;
 pub mod source;
 pub mod store;
 pub mod types;
