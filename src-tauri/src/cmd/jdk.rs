@@ -8,29 +8,29 @@ fn jdkm_dir() -> PathBuf {
 }
 
 #[tauri::command]
-pub async fn list_versions(src: JdkSource) -> Result<Vec<JdkVersion>, String> {
+pub async fn list_versions(source: JdkSource) -> Result<Vec<JdkVersion>, String> {
     let dir = jdkm_dir();
-    if let Ok(Some(cached)) = cache::read_cache(&dir, &src) {
+    if let Ok(Some(cached)) = cache::read_cache(&dir, &source) {
         return Ok(cached.versions);
     }
-    fetch_and_cache(src).await
+    fetch_and_cache(source).await
 }
 
 #[tauri::command]
-pub async fn refresh_versions(src: JdkSource) -> Result<Vec<JdkVersion>, String> {
-    fetch_and_cache(src).await
+pub async fn refresh_versions(source: JdkSource) -> Result<Vec<JdkVersion>, String> {
+    fetch_and_cache(source).await
 }
 
-async fn fetch_and_cache(src: JdkSource) -> Result<Vec<JdkVersion>, String> {
+async fn fetch_and_cache(source: JdkSource) -> Result<Vec<JdkVersion>, String> {
     let dir = jdkm_dir();
-    let versions = source::fetch_versions(&src)
+    let versions = source::fetch_versions(&source)
         .await
         .map_err(|e| e.to_string())?;
     let cache_file = CacheFile {
         fetched_at: Utc::now().to_rfc3339(),
         versions: versions.clone(),
     };
-    let _ = cache::write_cache(&dir, &src, &cache_file);
+    let _ = cache::write_cache(&dir, &source, &cache_file);
     Ok(versions)
 }
 
@@ -40,30 +40,24 @@ pub async fn list_installed() -> Result<Vec<InstalledJdk>, String> {
 }
 
 #[tauri::command]
-pub async fn install_jdk(
-    app: AppHandle,
-    version: String,
-    source: JdkSource,
-    download_url: String,
-    checksum: Option<String>,
-) -> Result<(), String> {
+pub async fn install_jdk(app: AppHandle, version: JdkVersion) -> Result<(), String> {
     let dir = jdkm_dir();
-    let dest = store::jdk_path(&dir, &version);
+    let dest = store::jdk_path(&dir, &version.version);
     if dest.exists() {
-        return Err(format!("JDK {} is already installed", version));
+        return Err(format!("JDK {} is already installed", version.version));
     }
     download::download_and_extract(
         &app,
-        &version,
-        &download_url,
-        checksum.as_deref(),
+        &version.version,
+        &version.download_url,
+        version.checksum.as_deref(),
         &dest,
     )
     .await
     .map_err(|e| e.to_string())?;
     let meta = VersionMeta {
-        version: version.clone(),
-        source,
+        version: version.version.clone(),
+        source: version.source,
         installed_at: Utc::now().to_rfc3339(),
     };
     std::fs::write(dest.join("meta.json"), serde_json::to_string(&meta).unwrap())

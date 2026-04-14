@@ -1,5 +1,6 @@
 use crate::types::{JdkSource, JdkVersion};
 use anyhow::Result;
+use futures_util::future::join_all;
 use serde::Deserialize;
 
 #[derive(Debug, Deserialize)]
@@ -16,48 +17,95 @@ struct FoojayPackage {
     #[serde(default)]
     term_of_support: String,
     #[serde(default)]
+    filename: String,
+    links: FoojayLinks,
+}
+
+#[derive(Debug, Deserialize, Default)]
+struct FoojayLinks {
+    #[serde(default)]
+    pkg_info_uri: String,
+}
+
+#[derive(Debug, Deserialize)]
+struct FoojayPackageInfo {
+    result: Vec<FoojayPackageDetail>,
+}
+
+#[derive(Debug, Deserialize)]
+struct FoojayPackageDetail {
+    #[serde(default)]
     direct_download_uri: String,
     #[serde(default)]
     checksum: String,
-    #[serde(default)]
-    filename: String,
 }
 
 pub async fn fetch_versions(source: &JdkSource) -> Result<Vec<JdkVersion>> {
     let client = reqwest::Client::new();
     let arch = detect_arch();
-    let distrib = match source {
-        JdkSource::Openjdk => "oracle_open_jdk",
+    let distribution = match source {
+        JdkSource::Openjdk => "temurin",
         JdkSource::Corretto => "corretto",
     };
     let url = format!(
         "https://api.foojay.io/disco/v3.0/packages\
-        ?distrib={distrib}\
+        ?distribution={distribution}\
         &operating_system=macos\
         &architecture={arch}\
         &package_type=jdk\
+        &archive_type=tar.gz\
         &release_status=ga\
         &directly_downloadable=true\
         &latest=available",
     );
+
     let resp: FoojayResponse = client.get(&url).send().await?.json().await?;
-    let versions = resp
-        .result
-        .into_iter()
-        .map(|p| JdkVersion {
-            version: p.java_version.clone(),
-            major: p.major_version,
-            source: source.clone(),
-            is_lts: p.term_of_support == "lts",
-            download_url: p.direct_download_uri,
-            checksum: if p.checksum.is_empty() { None } else { Some(p.checksum) },
-            filename: p.filename,
+    let packages = resp.result;
+
+    // Concurrently fetch pkg_info_uri for each package to get download URL + checksum
+    let client_ref = &client;
+    let source_ref = source;
+    let futures = packages.into_iter().map(|pkg| async move {
+        let info_url = &pkg.links.pkg_info_uri;
+        if info_url.is_empty() {
+            return None;
+        }
+        let detail: FoojayPackageInfo = client_ref
+            .get(info_url)
+            .send()
+            .await
+            .ok()?
+            .json()
+            .await
+            .ok()?;
+        let detail = detail.result.into_iter().next()?;
+        if detail.direct_download_uri.is_empty() {
+            return None;
+        }
+        Some(JdkVersion {
+            version: pkg.java_version,
+            major: pkg.major_version,
+            source: source_ref.clone(),
+            is_lts: pkg.term_of_support == "lts",
+            download_url: detail.direct_download_uri,
+            checksum: if detail.checksum.is_empty() {
+                None
+            } else {
+                Some(detail.checksum)
+            },
+            filename: pkg.filename,
         })
-        .filter(|v| !v.version.is_empty() && !v.download_url.is_empty())
-        .collect();
+    });
+
+    let results: Vec<Option<JdkVersion>> = join_all(futures).await;
+    let versions = results.into_iter().flatten().collect();
     Ok(versions)
 }
 
 fn detect_arch() -> &'static str {
-    if cfg!(target_arch = "aarch64") { "aarch64" } else { "x86_64" }
+    if cfg!(target_arch = "aarch64") {
+        "aarch64"
+    } else {
+        "x86_64"
+    }
 }

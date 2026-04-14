@@ -9,7 +9,7 @@ export interface JdkVersion {
   source: JdkSource
   isLts: boolean
   downloadUrl: string
-  checksum: string
+  checksum: string | null
   filename: string
 }
 
