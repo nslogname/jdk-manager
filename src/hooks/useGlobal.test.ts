@@ -1,5 +1,5 @@
 import { renderHook, act, waitFor } from '@testing-library/react'
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach, type Mock } from 'vitest'
 import { useGlobal } from './useGlobal'
 import { api } from '../lib/tauri'
 
@@ -14,19 +14,19 @@ vi.mock('../lib/tauri', () => ({
   },
 }))
 
-const mockedApi = vi.mocked(api)
+const m = api as unknown as Record<keyof typeof api, Mock>
 
 describe('useGlobal', () => {
   beforeEach(() => {
     localStorage.clear()
     document.documentElement.removeAttribute('data-theme')
     vi.clearAllMocks()
-    mockedApi.getGlobal.mockResolvedValue('21.0.1')
-    mockedApi.listInstalled.mockResolvedValue([])
-    mockedApi.getShimStatus.mockResolvedValue(true)
-    mockedApi.getPathExportLine.mockResolvedValue('export PATH="~/.jdkm/bin:$PATH"')
-    mockedApi.setGlobal.mockResolvedValue(undefined)
-    mockedApi.installShimFiles.mockResolvedValue(undefined)
+    m.getGlobal.mockResolvedValue('21.0.1')
+    m.listInstalled.mockResolvedValue([])
+    m.getShimStatus.mockResolvedValue(true)
+    m.getPathExportLine.mockResolvedValue('export PATH="~/.jdkm/bin:$PATH"')
+    m.setGlobal.mockResolvedValue(undefined)
+    m.installShimFiles.mockResolvedValue(undefined)
   })
 
   it('initializes with loading=true then loading=false after data loads', async () => {
@@ -55,7 +55,7 @@ describe('useGlobal', () => {
       await result.current.setGlobalVersion('17.0.5')
     })
 
-    expect(mockedApi.setGlobal).toHaveBeenCalledWith('17.0.5')
+    expect(m.setGlobal).toHaveBeenCalledWith('17.0.5')
     expect(result.current.globalVersion).toBe('17.0.5')
   })
 
