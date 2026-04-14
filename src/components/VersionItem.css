@@ -1,0 +1,106 @@
+.version-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--color-border);
+  transition: background var(--duration-fast) var(--ease-out);
+}
+
+.version-item:hover {
+  background: var(--color-surface-raised);
+}
+
+.version-item--global {
+  border-left: 2px solid var(--color-accent);
+}
+
+.version-item__info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.version-item__version {
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text);
+}
+
+.version-item__lts {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  padding: 1px 5px;
+  border-radius: var(--radius-sm);
+  background: var(--color-accent-dim);
+  color: var(--color-accent);
+}
+
+.version-item__source {
+  font-size: 11px;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.version-item__actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.version-item__btn {
+  font-size: 12px;
+  padding: 4px 12px;
+  border-radius: var(--radius-sm);
+  transition: opacity var(--duration-fast) var(--ease-out);
+}
+
+.version-item__btn:hover:not(:disabled) {
+  opacity: 0.85;
+}
+
+.version-item__btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.version-item__btn--primary {
+  background: var(--color-accent);
+  color: #fff;
+}
+
+.version-item__btn--danger {
+  background: var(--color-danger);
+  color: #fff;
+}
+
+.version-item__btn--install {
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+}
+
+.version-item__progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 140px;
+}
+
+.version-item__progress-bar {
+  flex: 1;
+  height: 4px;
+  background: var(--color-accent);
+  border-radius: 2px;
+  max-width: 100px;
+  transition: width var(--duration-fast) linear;
+}
+
+.version-item__progress-label {
+  font-size: 11px;
+  color: var(--color-text-muted);
+  min-width: 30px;
+}
