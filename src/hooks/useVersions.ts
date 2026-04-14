@@ -14,6 +14,7 @@ export interface VersionsState {
   versions: JdkVersion[]
   loading: boolean
   refreshing: boolean
+  error: string | null
   /** Keyed by version string */
   progress: Record<string, VersionProgress>
   refresh: () => Promise<void>
@@ -26,6 +27,7 @@ export function useVersions(source: JdkSource): VersionsState {
   const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
   const [progress, setProgress] = useState<Record<string, VersionProgress>>({})
+  const [error, setError] = useState<string | null>(null)
   const unlistenRef = useRef<(() => void) | null>(null)
 
   // Set up download progress listener once
@@ -63,6 +65,7 @@ export function useVersions(source: JdkSource): VersionsState {
 
     const load = async () => {
       setLoading(true)
+      setError(null)
       try {
         // listVersions returns cached data immediately (stale)
         const stale = await api.listVersions(source)
@@ -72,10 +75,16 @@ export function useVersions(source: JdkSource): VersionsState {
         }
 
         // Then refresh in background
-        setRefreshing(true)
+        if (!cancelled) setRefreshing(true)
         const fresh = await api.refreshVersions(source)
         if (!cancelled) {
           setVersions(fresh)
+        }
+      } catch (e) {
+        if (!cancelled) {
+          const msg = e instanceof Error ? e.message : String(e)
+          setError(msg)
+          console.error('[useVersions] load failed:', msg)
         }
       } finally {
         if (!cancelled) {
@@ -134,5 +143,5 @@ export function useVersions(source: JdkSource): VersionsState {
     })
   }, [])
 
-  return { versions, loading, refreshing, progress, refresh, install, uninstall }
+  return { versions, loading, refreshing, error, progress, refresh, install, uninstall }
 }

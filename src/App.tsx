@@ -33,6 +33,7 @@ export default function App() {
           progress={versions.progress}
           loading={versions.loading}
           refreshing={versions.refreshing}
+          error={versions.error}
           onSourceChange={setSource}
           onInstall={versions.install}
           onUninstall={async (v) => {

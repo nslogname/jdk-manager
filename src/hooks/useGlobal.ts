@@ -69,10 +69,16 @@ export function useGlobal(): GlobalState {
   }, [])
 
   const installShim = useCallback(async () => {
-    await api.installShimFiles()
-    const shimOk = await api.getShimStatus()
-    setShimInstalled(shimOk)
-    setShimInPath(shimOk)
+    try {
+      await api.installShimFiles()
+      const shimOk = await api.getShimStatus()
+      setShimInstalled(shimOk)
+      setShimInPath(shimOk)
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e)
+      console.error('[installShim] failed:', msg)
+      throw e
+    }
   }, [])
 
   const setTheme = useCallback((t: Theme) => {

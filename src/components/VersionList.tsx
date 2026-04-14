@@ -18,6 +18,7 @@ interface VersionListProps {
   progress: Record<string, VersionProgress>
   loading: boolean
   refreshing: boolean
+  error: string | null
   onSourceChange: (source: JdkSource) => void
   onInstall: (version: JdkVersion) => void
   onUninstall: (version: string) => void
@@ -33,6 +34,7 @@ export function VersionList({
   progress,
   loading,
   refreshing,
+  error,
   onSourceChange,
   onInstall,
   onUninstall,
@@ -92,7 +94,11 @@ export function VersionList({
         </button>
       </div>
 
-      {loading ? (
+      {error ? (
+        <div className="version-list__empty" style={{ color: 'var(--color-danger)', padding: '16px', whiteSpace: 'pre-wrap', fontSize: '12px' }}>
+          Error: {error}
+        </div>
+      ) : loading ? (
         <div className="version-list__loading">Loading…</div>
       ) : filtered.length === 0 ? (
         <div className="version-list__empty">No versions found</div>

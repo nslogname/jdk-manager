@@ -1,6 +1,7 @@
 /**
  * Settings panel — displays installed JDK list, shim status, and PATH setup guide.
  */
+import { useState } from 'react'
 import './Settings.css'
 import type { InstalledJdk } from '../lib/tauri'
 import type { Theme } from '../hooks/useGlobal'
@@ -34,6 +35,17 @@ export function Settings({
   onUninstall,
   onClose,
 }: SettingsProps) {
+  const [shimError, setShimError] = useState<string | null>(null)
+
+  async function handleInstallShim() {
+    setShimError(null)
+    try {
+      await onInstallShim()
+    } catch (e) {
+      setShimError(e instanceof Error ? e.message : String(e))
+    }
+  }
+
   return (
     <aside className="settings" aria-label="Settings panel">
       <div className="settings__header">
@@ -54,10 +66,11 @@ export function Settings({
             {shimInstalled ? '✓ Installed' : '✗ Not installed'}
           </span>
           {!shimInstalled && (
-            <button className="settings__btn-install" onClick={onInstallShim}>
+            <button className="settings__btn-install" onClick={handleInstallShim}>
               Install shim
             </button>
           )}
+          {shimError && <p className="settings__error">{shimError}</p>}
         </div>
         {!shimInPath && shimInstalled && (
           <div className="settings__path-guide">

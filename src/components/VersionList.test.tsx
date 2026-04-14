@@ -34,6 +34,7 @@ const defaultProps = {
   progress: {},
   loading: false,
   refreshing: false,
+  error: null,
   onSourceChange: vi.fn(),
   onInstall: vi.fn(),
   onUninstall: vi.fn(),
