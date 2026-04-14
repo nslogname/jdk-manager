@@ -86,6 +86,11 @@ pub async fn uninstall_jdk(version: String) -> Result<(), String> {
 
 #[tauri::command]
 pub async fn get_shim_status() -> bool {
+    shim::is_shim_installed(&jdkm_dir())
+}
+
+#[tauri::command]
+pub async fn get_shim_in_path() -> bool {
     shim::is_bin_in_path(&jdkm_dir())
 }
 

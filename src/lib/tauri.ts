@@ -36,6 +36,7 @@ export const api = {
   setGlobal: (version: string) => invoke<void>('set_global', { version }),
   setProject: (dir: string, version: string) => invoke<void>('set_project', { dir, version }),
   getShimStatus: () => invoke<boolean>('get_shim_status'),
+  getShimInPath: () => invoke<boolean>('get_shim_in_path'),
   getPathExportLine: () => invoke<string>('get_path_export_line'),
   installShimFiles: () => invoke<void>('install_shim_files'),
 }

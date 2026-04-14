@@ -38,16 +38,17 @@ export function useGlobal(): GlobalState {
   const refresh = useCallback(async () => {
     setLoading(true)
     try {
-      const [ver, installedList, shimOk, exportLine] = await Promise.all([
+      const [ver, installedList, shimOk, inPath, exportLine] = await Promise.all([
         api.getGlobal(),
         api.listInstalled(),
         api.getShimStatus(),
+        api.getShimInPath(),
         api.getPathExportLine(),
       ])
       setGlobalVersionState(ver)
       setInstalled(installedList)
       setShimInstalled(shimOk)
-      setShimInPath(shimOk)
+      setShimInPath(inPath)
       setPathExportLine(exportLine)
     } finally {
       setLoading(false)
@@ -71,9 +72,9 @@ export function useGlobal(): GlobalState {
   const installShim = useCallback(async () => {
     try {
       await api.installShimFiles()
-      const shimOk = await api.getShimStatus()
+      const [shimOk, inPath] = await Promise.all([api.getShimStatus(), api.getShimInPath()])
       setShimInstalled(shimOk)
-      setShimInPath(shimOk)
+      setShimInPath(inPath)
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e)
       console.error('[installShim] failed:', msg)

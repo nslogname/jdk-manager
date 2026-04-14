@@ -18,6 +18,11 @@ pub fn install_shim(jdkm_dir: &Path, shim_src: &Path) -> Result<()> {
     Ok(())
 }
 
+/// Returns true if the shim binary files have been copied into ~/.jdkm/bin/
+pub fn is_shim_installed(jdkm_dir: &Path) -> bool {
+    jdkm_dir.join("bin").join("java").exists()
+}
+
 pub fn is_bin_in_path(jdkm_dir: &Path) -> bool {
     let bin_dir = jdkm_dir.join("bin");
     let bin_str = bin_dir.to_string_lossy();

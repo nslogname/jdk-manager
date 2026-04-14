@@ -17,7 +17,7 @@ describe('tauri api', () => {
     vi.clearAllMocks()
   })
 
-  it('exports api object with all 11 methods', () => {
+  it('exports api object with all 12 methods', () => {
     expect(typeof api.listVersions).toBe('function')
     expect(typeof api.refreshVersions).toBe('function')
     expect(typeof api.listInstalled).toBe('function')
@@ -27,6 +27,7 @@ describe('tauri api', () => {
     expect(typeof api.setGlobal).toBe('function')
     expect(typeof api.setProject).toBe('function')
     expect(typeof api.getShimStatus).toBe('function')
+    expect(typeof api.getShimInPath).toBe('function')
     expect(typeof api.getPathExportLine).toBe('function')
     expect(typeof api.installShimFiles).toBe('function')
   })
@@ -35,8 +36,8 @@ describe('tauri api', () => {
     expect(typeof onDownloadProgress).toBe('function')
   })
 
-  it('api has exactly 11 methods', () => {
-    expect(Object.keys(api)).toHaveLength(11)
+  it('api has exactly 12 methods', () => {
+    expect(Object.keys(api)).toHaveLength(12)
   })
 
   it('listVersions calls invoke with correct command and args', async () => {

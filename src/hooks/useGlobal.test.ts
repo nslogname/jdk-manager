@@ -8,6 +8,7 @@ vi.mock('../lib/tauri', () => ({
     getGlobal: vi.fn().mockResolvedValue('21.0.1'),
     listInstalled: vi.fn().mockResolvedValue([]),
     getShimStatus: vi.fn().mockResolvedValue(true),
+    getShimInPath: vi.fn().mockResolvedValue(true),
     getPathExportLine: vi.fn().mockResolvedValue('export PATH="~/.jdkm/bin:$PATH"'),
     setGlobal: vi.fn().mockResolvedValue(undefined),
     installShimFiles: vi.fn().mockResolvedValue(undefined),
@@ -24,6 +25,7 @@ describe('useGlobal', () => {
     m.getGlobal.mockResolvedValue('21.0.1')
     m.listInstalled.mockResolvedValue([])
     m.getShimStatus.mockResolvedValue(true)
+    m.getShimInPath.mockResolvedValue(true)
     m.getPathExportLine.mockResolvedValue('export PATH="~/.jdkm/bin:$PATH"')
     m.setGlobal.mockResolvedValue(undefined)
     m.installShimFiles.mockResolvedValue(undefined)

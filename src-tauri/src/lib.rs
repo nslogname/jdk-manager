@@ -17,6 +17,7 @@ pub fn run() {
             cmd::jdk::install_jdk,
             cmd::jdk::uninstall_jdk,
             cmd::jdk::get_shim_status,
+            cmd::jdk::get_shim_in_path,
             cmd::jdk::get_path_export_line,
             cmd::jdk::install_shim_files,
             cmd::switch::get_global,
