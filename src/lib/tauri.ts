@@ -7,8 +7,8 @@ export interface JdkVersion {
   version: string
   major: number
   source: JdkSource
-  is_lts: boolean
-  download_url: string
+  isLts: boolean
+  downloadUrl: string
   checksum: string
   filename: string
 }
@@ -16,7 +16,7 @@ export interface JdkVersion {
 export interface InstalledJdk {
   version: string
   source: JdkSource
-  installed_at: string
+  installedAt: string
   path: string
 }
 

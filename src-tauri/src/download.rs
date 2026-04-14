@@ -5,6 +5,7 @@ use std::path::Path;
 use tauri::{AppHandle, Emitter};
 
 #[derive(serde::Serialize, Clone)]
+#[serde(rename_all = "camelCase")]
 pub struct DownloadProgress {
     pub version: String,
     pub downloaded: u64,

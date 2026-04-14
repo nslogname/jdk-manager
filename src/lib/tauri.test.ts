@@ -8,6 +8,8 @@ vi.mock('@tauri-apps/api/event', () => ({
   listen: vi.fn(),
 }))
 
+import { invoke } from '@tauri-apps/api/core'
+import { listen } from '@tauri-apps/api/event'
 import { api, onDownloadProgress } from './tauri'
 
 describe('tauri api', () => {
@@ -38,35 +40,31 @@ describe('tauri api', () => {
   })
 
   it('listVersions calls invoke with correct command and args', async () => {
-    const { invoke } = await import('@tauri-apps/api/core')
     vi.mocked(invoke).mockResolvedValueOnce([])
     await api.listVersions('openjdk')
     expect(invoke).toHaveBeenCalledWith('list_versions', { source: 'openjdk' })
   })
 
   it('refreshVersions calls invoke with correct command and args', async () => {
-    const { invoke } = await import('@tauri-apps/api/core')
     vi.mocked(invoke).mockResolvedValueOnce([])
     await api.refreshVersions('corretto')
     expect(invoke).toHaveBeenCalledWith('refresh_versions', { source: 'corretto' })
   })
 
   it('listInstalled calls invoke with correct command', async () => {
-    const { invoke } = await import('@tauri-apps/api/core')
     vi.mocked(invoke).mockResolvedValueOnce([])
     await api.listInstalled()
     expect(invoke).toHaveBeenCalledWith('list_installed')
   })
 
   it('installJdk calls invoke with correct command and args', async () => {
-    const { invoke } = await import('@tauri-apps/api/core')
     vi.mocked(invoke).mockResolvedValueOnce(undefined)
     const version = {
       version: '21.0.1',
       major: 21,
       source: 'openjdk' as const,
-      is_lts: true,
-      download_url: 'https://example.com/jdk.tar.gz',
+      isLts: true,
+      downloadUrl: 'https://example.com/jdk.tar.gz',
       checksum: 'abc123',
       filename: 'jdk.tar.gz',
     }
@@ -75,56 +73,48 @@ describe('tauri api', () => {
   })
 
   it('uninstallJdk calls invoke with correct command and args', async () => {
-    const { invoke } = await import('@tauri-apps/api/core')
     vi.mocked(invoke).mockResolvedValueOnce(undefined)
     await api.uninstallJdk('21.0.1')
     expect(invoke).toHaveBeenCalledWith('uninstall_jdk', { version: '21.0.1' })
   })
 
   it('getGlobal calls invoke with correct command', async () => {
-    const { invoke } = await import('@tauri-apps/api/core')
     vi.mocked(invoke).mockResolvedValueOnce(null)
     await api.getGlobal()
     expect(invoke).toHaveBeenCalledWith('get_global')
   })
 
   it('setGlobal calls invoke with correct command and args', async () => {
-    const { invoke } = await import('@tauri-apps/api/core')
     vi.mocked(invoke).mockResolvedValueOnce(undefined)
     await api.setGlobal('21.0.1')
     expect(invoke).toHaveBeenCalledWith('set_global', { version: '21.0.1' })
   })
 
   it('setProject calls invoke with correct command and args', async () => {
-    const { invoke } = await import('@tauri-apps/api/core')
     vi.mocked(invoke).mockResolvedValueOnce(undefined)
     await api.setProject('/home/user/project', '21.0.1')
     expect(invoke).toHaveBeenCalledWith('set_project', { dir: '/home/user/project', version: '21.0.1' })
   })
 
   it('getShimStatus calls invoke with correct command', async () => {
-    const { invoke } = await import('@tauri-apps/api/core')
     vi.mocked(invoke).mockResolvedValueOnce(true)
     await api.getShimStatus()
     expect(invoke).toHaveBeenCalledWith('get_shim_status')
   })
 
   it('getPathExportLine calls invoke with correct command', async () => {
-    const { invoke } = await import('@tauri-apps/api/core')
     vi.mocked(invoke).mockResolvedValueOnce('export PATH=...')
     await api.getPathExportLine()
     expect(invoke).toHaveBeenCalledWith('get_path_export_line')
   })
 
   it('installShimFiles calls invoke with correct command', async () => {
-    const { invoke } = await import('@tauri-apps/api/core')
     vi.mocked(invoke).mockResolvedValueOnce(undefined)
     await api.installShimFiles()
     expect(invoke).toHaveBeenCalledWith('install_shim_files')
   })
 
   it('onDownloadProgress calls listen with correct event name', async () => {
-    const { listen } = await import('@tauri-apps/api/event')
     vi.mocked(listen).mockResolvedValueOnce(() => {})
     const cb = vi.fn()
     const unlisten = await onDownloadProgress(cb)

@@ -9,6 +9,7 @@ pub enum JdkSource {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct JdkVersion {
     pub version: String,
     pub major: u32,
@@ -20,6 +21,7 @@ pub struct JdkVersion {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct InstalledJdk {
     pub version: String,
     pub source: JdkSource,
