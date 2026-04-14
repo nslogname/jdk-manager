@@ -1,0 +1,98 @@
+/**
+ * Settings panel — displays installed JDK list, shim status, and PATH setup guide.
+ */
+import './Settings.css'
+import type { InstalledJdk } from '../lib/tauri'
+import type { Theme } from '../hooks/useGlobal'
+
+interface SettingsProps {
+  /** List of currently installed JDKs */
+  installed: InstalledJdk[]
+  /** Whether the jdkm shim binary is installed */
+  shimInstalled: boolean
+  /** Whether the shim directory is on the system PATH */
+  shimInPath: boolean
+  /** Shell export line the user needs to add to their profile */
+  pathExportLine: string
+  /** Current UI theme */
+  theme: Theme
+  /** Callback to trigger shim installation */
+  onInstallShim: () => void
+  /** Callback to uninstall a JDK by version string */
+  onUninstall: (version: string) => void
+  /** Callback to close the settings panel */
+  onClose: () => void
+}
+
+export function Settings({
+  installed,
+  shimInstalled,
+  shimInPath,
+  pathExportLine,
+  theme: _theme,
+  onInstallShim,
+  onUninstall,
+  onClose,
+}: SettingsProps) {
+  return (
+    <aside className="settings" aria-label="Settings panel">
+      <div className="settings__header">
+        <h2 className="settings__title">Settings</h2>
+        <button className="settings__close" onClick={onClose} aria-label="Close settings">
+          ✕
+        </button>
+      </div>
+
+      <section className="settings__section" aria-labelledby="shim-heading">
+        <h3 id="shim-heading" className="settings__section-title">
+          Shim Status
+        </h3>
+        <div className="settings__shim-status">
+          <span
+            className={`settings__indicator${shimInstalled ? ' settings__indicator--ok' : ' settings__indicator--warn'}`}
+          >
+            {shimInstalled ? '✓ Installed' : '✗ Not installed'}
+          </span>
+          {!shimInstalled && (
+            <button className="settings__btn-install" onClick={onInstallShim}>
+              Install shim
+            </button>
+          )}
+        </div>
+        {!shimInPath && shimInstalled && (
+          <div className="settings__path-guide">
+            <p className="settings__path-desc">Add to your shell profile:</p>
+            <code className="settings__code">{pathExportLine}</code>
+          </div>
+        )}
+      </section>
+
+      <section className="settings__section" aria-labelledby="installed-heading">
+        <h3 id="installed-heading" className="settings__section-title">
+          Installed JDKs ({installed.length})
+        </h3>
+        {installed.length === 0 ? (
+          <p className="settings__empty">No JDKs installed yet.</p>
+        ) : (
+          <ul className="settings__installed-list">
+            {installed.map((jdk) => (
+              <li key={jdk.version} className="settings__installed-item">
+                <div className="settings__installed-info">
+                  <span className="settings__installed-version">{jdk.version}</span>
+                  <span className="settings__installed-source">{jdk.source}</span>
+                </div>
+                <button
+                  className="settings__btn-uninstall"
+                  onClick={() => onUninstall(jdk.version)}
+                  aria-label={`Uninstall JDK ${jdk.version}`}
+                >
+                  Remove
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </aside>
+  )
+}

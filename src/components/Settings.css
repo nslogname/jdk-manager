@@ -1,0 +1,166 @@
+.settings {
+  width: 320px;
+  height: 100%;
+  background: var(--color-surface);
+  border-left: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  flex-shrink: 0;
+}
+
+.settings__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--color-border);
+  position: sticky;
+  top: 0;
+  background: var(--color-surface);
+  z-index: 1;
+}
+
+.settings__title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.settings__close {
+  font-size: 14px;
+  color: var(--color-text-muted);
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  transition: all var(--duration-fast) var(--ease-out);
+}
+
+.settings__close:hover {
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+}
+
+.settings__section {
+  padding: 16px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.settings__section-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-text-muted);
+  margin-bottom: 10px;
+}
+
+.settings__shim-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.settings__indicator {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.settings__indicator--ok {
+  color: var(--color-accent);
+}
+
+.settings__indicator--warn {
+  color: var(--color-danger);
+}
+
+.settings__btn-install {
+  font-size: 12px;
+  padding: 4px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--color-accent);
+  color: #fff;
+  transition: opacity var(--duration-fast) var(--ease-out);
+}
+
+.settings__btn-install:hover {
+  opacity: 0.85;
+}
+
+.settings__path-guide {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.settings__path-desc {
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+.settings__code {
+  font-family: 'SF Mono', 'Fira Code', monospace;
+  font-size: 11px;
+  background: var(--color-surface-raised);
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  word-break: break-all;
+}
+
+.settings__empty {
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.settings__installed-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.settings__installed-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 8px;
+  background: var(--color-surface-raised);
+  border-radius: var(--radius-sm);
+}
+
+.settings__installed-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.settings__installed-version {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-text);
+}
+
+.settings__installed-source {
+  font-size: 11px;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+}
+
+.settings__btn-uninstall {
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: var(--radius-sm);
+  color: var(--color-danger);
+  border: 1px solid var(--color-danger);
+  transition: all var(--duration-fast) var(--ease-out);
+}
+
+.settings__btn-uninstall:hover {
+  background: var(--color-danger);
+  color: #fff;
+}
