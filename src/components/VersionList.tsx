@@ -3,6 +3,7 @@
  * status filter pills, and a scrollable list of VersionItem entries.
  */
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { JdkSource, JdkVersion, InstalledJdk } from '../lib/tauri'
 import type { VersionProgress } from '../hooks/useVersions'
 import { VersionItem } from './VersionItem'
@@ -41,19 +42,27 @@ export function VersionList({
   onSetGlobal,
   onRefresh,
 }: VersionListProps) {
+  const { t } = useTranslation()
   const [filter, setFilter] = useState<Filter>('all')
 
   const installedSet = new Set(installed.map((j) => j.version))
 
   const filtered = versions.filter((v) => {
-    if (filter === 'installed') {
-      return installedSet.has(v.version)
-    }
-    if (filter === 'lts') {
-      return v.isLts
-    }
+    if (filter === 'installed') return installedSet.has(v.version)
+    if (filter === 'lts') return v.isLts
     return true
   })
+
+  const sourceLabel: Record<JdkSource, string> = {
+    openjdk: t('versionList.sourceOpenjdk'),
+    corretto: t('versionList.sourceCorretto'),
+  }
+
+  const filterLabel: Record<Filter, string> = {
+    all: t('versionList.filterAll'),
+    lts: t('versionList.filterLts'),
+    installed: t('versionList.filterInstalled'),
+  }
 
   return (
     <main className="version-list">
@@ -67,7 +76,7 @@ export function VersionList({
               className={`version-list__tab${source === s ? ' version-list__tab--active' : ''}`}
               onClick={() => onSourceChange(s)}
             >
-              {s === 'openjdk' ? 'OpenJDK' : 'Corretto'}
+              {sourceLabel[s]}
             </button>
           ))}
         </div>
@@ -79,7 +88,7 @@ export function VersionList({
               className={`version-list__filter${filter === f ? ' version-list__filter--active' : ''}`}
               onClick={() => setFilter(f)}
             >
-              {f}
+              {filterLabel[f]}
             </button>
           ))}
         </div>
@@ -88,20 +97,23 @@ export function VersionList({
           className="version-list__refresh"
           onClick={onRefresh}
           disabled={refreshing}
-          aria-label="Refresh versions"
+          aria-label={t('versionList.refresh')}
         >
           {refreshing ? '↻' : '↺'}
         </button>
       </div>
 
       {error ? (
-        <div className="version-list__empty" style={{ color: 'var(--color-danger)', padding: '16px', whiteSpace: 'pre-wrap', fontSize: '12px' }}>
+        <div
+          className="version-list__empty"
+          style={{ color: 'var(--color-danger)', padding: '16px', whiteSpace: 'pre-wrap', fontSize: '12px' }}
+        >
           Error: {error}
         </div>
       ) : loading ? (
-        <div className="version-list__loading">Loading…</div>
+        <div className="version-list__loading">{t('versionList.loading')}</div>
       ) : filtered.length === 0 ? (
-        <div className="version-list__empty">No versions found</div>
+        <div className="version-list__empty">{t('versionList.noVersions')}</div>
       ) : (
         <ul className="version-list__items">
           {filtered.map((v) => (

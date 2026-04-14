@@ -33,14 +33,14 @@ const defaultProps = {
 describe('Settings', () => {
   it('renders shim installed indicator when shimInstalled is true', () => {
     render(<Settings {...defaultProps} shimInstalled={true} />)
-    expect(screen.getByText('✓ Installed')).toBeInTheDocument()
+    expect(screen.getByText('✓ 已安装')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /install shim/i })).not.toBeInTheDocument()
   })
 
   it('shows install shim button when shimInstalled is false', () => {
     render(<Settings {...defaultProps} shimInstalled={false} />)
-    expect(screen.getByText('✗ Not installed')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /install shim/i })).toBeInTheDocument()
+    expect(screen.getByText('✗ 未安装')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '安装 Shim' })).toBeInTheDocument()
   })
 
   it('renders installed JDK list with remove buttons', async () => {
@@ -51,7 +51,7 @@ describe('Settings', () => {
     expect(screen.getByText('21.0.3')).toBeInTheDocument()
     expect(screen.getByText('17.0.10')).toBeInTheDocument()
 
-    const removeBtn = screen.getByRole('button', { name: /uninstall jdk 21\.0\.3/i })
+    const removeBtn = screen.getByRole('button', { name: '移除 JDK 21.0.3' })
     await user.click(removeBtn)
     expect(onUninstall).toHaveBeenCalledWith('21.0.3')
   })

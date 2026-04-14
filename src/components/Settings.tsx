@@ -2,6 +2,7 @@
  * Settings panel — displays installed JDK list, shim status, and PATH setup guide.
  */
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import './Settings.css'
 import type { InstalledJdk } from '../lib/tauri'
 import type { Theme } from '../hooks/useGlobal'
@@ -35,6 +36,7 @@ export function Settings({
   onUninstall,
   onClose,
 }: SettingsProps) {
+  const { t } = useTranslation()
   const [shimError, setShimError] = useState<string | null>(null)
   const [shimLoading, setShimLoading] = useState(false)
 
@@ -51,23 +53,23 @@ export function Settings({
   }
 
   return (
-    <aside className="settings" aria-label="Settings panel">
+    <aside className="settings" aria-label={t('settings.title')}>
       <div className="settings__header">
-        <h2 className="settings__title">Settings</h2>
-        <button className="settings__close" onClick={onClose} aria-label="Close settings">
+        <h2 className="settings__title">{t('settings.title')}</h2>
+        <button className="settings__close" onClick={onClose} aria-label={t('settings.close')}>
           ✕
         </button>
       </div>
 
       <section className="settings__section" aria-labelledby="shim-heading">
         <h3 id="shim-heading" className="settings__section-title">
-          Shim Status
+          {t('settings.shimStatus')}
         </h3>
         <div className="settings__shim-status">
           <span
             className={`settings__indicator${shimInstalled ? ' settings__indicator--ok' : ' settings__indicator--warn'}`}
           >
-            {shimInstalled ? '✓ Installed' : '✗ Not installed'}
+            {shimInstalled ? t('settings.shimInstalled') : t('settings.shimNotInstalled')}
           </span>
           {!shimInstalled && (
             <button
@@ -75,14 +77,14 @@ export function Settings({
               onClick={handleInstallShim}
               disabled={shimLoading}
             >
-              {shimLoading ? 'Installing…' : 'Install shim'}
+              {shimLoading ? t('settings.installing') : t('settings.installShim')}
             </button>
           )}
           {shimError && <p className="settings__error">{shimError}</p>}
         </div>
         {!shimInPath && shimInstalled && (
           <div className="settings__path-guide">
-            <p className="settings__path-desc">Add to your shell profile:</p>
+            <p className="settings__path-desc">{t('settings.addToProfile')}</p>
             <code className="settings__code">{pathExportLine}</code>
           </div>
         )}
@@ -90,10 +92,10 @@ export function Settings({
 
       <section className="settings__section" aria-labelledby="installed-heading">
         <h3 id="installed-heading" className="settings__section-title">
-          Installed JDKs ({installed.length})
+          {t('settings.installedJdks', { count: installed.length })}
         </h3>
         {installed.length === 0 ? (
-          <p className="settings__empty">No JDKs installed yet.</p>
+          <p className="settings__empty">{t('settings.noJdks')}</p>
         ) : (
           <ul className="settings__installed-list">
             {installed.map((jdk) => (
@@ -105,9 +107,9 @@ export function Settings({
                 <button
                   className="settings__btn-uninstall"
                   onClick={() => onUninstall(jdk.version)}
-                  aria-label={`Uninstall JDK ${jdk.version}`}
+                  aria-label={t('settings.removeAriaLabel', { version: jdk.version })}
                 >
-                  Remove
+                  {t('settings.remove')}
                 </button>
               </li>
             ))}

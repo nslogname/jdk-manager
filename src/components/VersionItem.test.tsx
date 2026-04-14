@@ -40,7 +40,7 @@ describe('VersionItem', () => {
 
   it('shows Install button for uninstalled version', () => {
     render(<VersionItem {...defaultProps} installed={undefined} />)
-    expect(screen.getByRole('button', { name: 'Install' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '安装' })).toBeInTheDocument()
   })
 
   it('shows Set Global and Uninstall buttons for installed version', async () => {
@@ -55,8 +55,8 @@ describe('VersionItem', () => {
         onUninstall={onUninstall}
       />
     )
-    const setGlobalBtn = screen.getByRole('button', { name: 'Set Global' })
-    const uninstallBtn = screen.getByRole('button', { name: 'Uninstall' })
+    const setGlobalBtn = screen.getByRole('button', { name: '设为全局' })
+    const uninstallBtn = screen.getByRole('button', { name: '卸载' })
     expect(setGlobalBtn).toBeInTheDocument()
     expect(uninstallBtn).toBeInTheDocument()
 

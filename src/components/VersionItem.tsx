@@ -2,6 +2,7 @@
  * VersionItem — single row displaying one JDK version with install/uninstall/set-global actions.
  * Shows a progress bar while a download is active.
  */
+import { useTranslation } from 'react-i18next'
 import './VersionItem.css'
 import type { JdkVersion, InstalledJdk } from '../lib/tauri'
 import type { VersionProgress } from '../hooks/useVersions'
@@ -20,6 +21,8 @@ interface VersionItemProps {
 }
 
 export function VersionItem({ version, installed, progress, isGlobal, onInstall, onUninstall, onSetGlobal }: VersionItemProps) {
+  const { t } = useTranslation()
+
   const isDownloading = progress?.status === 'downloading'
   const pct = isDownloading && progress.total > 0
     ? Math.round((progress.downloaded / progress.total) * 100)
@@ -29,8 +32,8 @@ export function VersionItem({ version, installed, progress, isGlobal, onInstall,
     <li className={`version-item${isGlobal ? ' version-item--global' : ''}`}>
       <div className="version-item__info">
         <span className="version-item__version">{version.version}</span>
-        {version.isLts && <span className="version-item__lts">LTS</span>}
-        <span className="version-item__source">{version.source}</span>
+        {version.isLts && <span className="version-item__lts">{t('versionItem.tagLts')}</span>}
+        <span className="version-item__source">{version.source.toUpperCase()}</span>
       </div>
 
       <div className="version-item__actions">
@@ -53,13 +56,13 @@ export function VersionItem({ version, installed, progress, isGlobal, onInstall,
               onClick={() => onSetGlobal(version.version)}
               disabled={isGlobal}
             >
-              {isGlobal ? 'Active' : 'Set Global'}
+              {isGlobal ? t('versionItem.tagGlobal') : t('versionItem.setGlobal')}
             </button>
             <button
               className="version-item__btn version-item__btn--danger"
               onClick={() => onUninstall(version.version)}
             >
-              Uninstall
+              {t('versionItem.uninstall')}
             </button>
           </>
         ) : (
@@ -67,7 +70,7 @@ export function VersionItem({ version, installed, progress, isGlobal, onInstall,
             className="version-item__btn version-item__btn--install"
             onClick={() => onInstall(version)}
           >
-            Install
+            {t('versionItem.install')}
           </button>
         )}
       </div>

@@ -22,7 +22,7 @@ describe('StatusBar', () => {
   it('shows Install shim button when shimInstalled is false', () => {
     render(<StatusBar {...defaultProps} shimInstalled={false} shimInPath={false} />)
     expect(screen.getByRole('alert')).toBeInTheDocument()
-    expect(screen.getByText('Install shim')).toBeInTheDocument()
+    expect(screen.getByText('安装 Shim')).toBeInTheDocument()
   })
 
   it('shows PATH export line when installed but not in PATH', () => {
@@ -36,7 +36,7 @@ describe('StatusBar', () => {
     const onSetTheme = vi.fn()
     const user = userEvent.setup()
     render(<StatusBar {...defaultProps} onSetTheme={onSetTheme} />)
-    await user.click(screen.getByRole('button', { name: 'light theme' }))
+    await user.click(screen.getByRole('button', { name: '浅色' }))
     expect(onSetTheme).toHaveBeenCalledWith('light')
   })
 })

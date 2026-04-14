@@ -64,7 +64,7 @@ describe('VersionList', () => {
     expect(screen.getByText('17.0.9')).toBeInTheDocument()
     expect(screen.getByText('22.0.1')).toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: 'lts' }))
+    await user.click(screen.getByRole('button', { name: 'LTS' }))
 
     // Only LTS versions should remain
     expect(screen.getByText('21.0.3')).toBeInTheDocument()
@@ -75,7 +75,7 @@ describe('VersionList', () => {
   it('shows loading state when loading prop is true', () => {
     render(<VersionList {...defaultProps} loading={true} />)
 
-    expect(screen.getByText('Loading…')).toBeInTheDocument()
+    expect(screen.getByText('加载中…')).toBeInTheDocument()
     expect(screen.queryByText('21.0.3')).not.toBeInTheDocument()
   })
 })
