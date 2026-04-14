@@ -164,3 +164,10 @@
   background: var(--color-danger);
   color: #fff;
 }
+
+.settings__error {
+  margin-top: var(--space-xs, 0.5rem);
+  font-size: 0.8rem;
+  color: var(--color-danger);
+  word-break: break-word;
+}

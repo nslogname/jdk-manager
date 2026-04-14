@@ -18,7 +18,7 @@ interface SettingsProps {
   /** Current UI theme */
   theme: Theme
   /** Callback to trigger shim installation */
-  onInstallShim: () => void
+  onInstallShim: () => Promise<void>
   /** Callback to uninstall a JDK by version string */
   onUninstall: (version: string) => void
   /** Callback to close the settings panel */
@@ -36,13 +36,17 @@ export function Settings({
   onClose,
 }: SettingsProps) {
   const [shimError, setShimError] = useState<string | null>(null)
+  const [shimLoading, setShimLoading] = useState(false)
 
   async function handleInstallShim() {
     setShimError(null)
+    setShimLoading(true)
     try {
       await onInstallShim()
     } catch (e) {
       setShimError(e instanceof Error ? e.message : String(e))
+    } finally {
+      setShimLoading(false)
     }
   }
 
@@ -66,8 +70,12 @@ export function Settings({
             {shimInstalled ? '✓ Installed' : '✗ Not installed'}
           </span>
           {!shimInstalled && (
-            <button className="settings__btn-install" onClick={handleInstallShim}>
-              Install shim
+            <button
+              className="settings__btn-install"
+              onClick={handleInstallShim}
+              disabled={shimLoading}
+            >
+              {shimLoading ? 'Installing…' : 'Install shim'}
             </button>
           )}
           {shimError && <p className="settings__error">{shimError}</p>}
