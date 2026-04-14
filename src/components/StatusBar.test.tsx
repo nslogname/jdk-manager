@@ -5,6 +5,7 @@ import { StatusBar } from './StatusBar'
 
 const defaultProps = {
   globalVersion: null,
+  shimInstalled: true,
   shimInPath: true,
   pathExportLine: 'export PATH="/usr/local/bin/jdk:$PATH"',
   theme: 'dark' as const,
@@ -18,11 +19,17 @@ describe('StatusBar', () => {
     expect(screen.getByText('21.0.3')).toBeInTheDocument()
   })
 
-  it('shows PATH warning when shimInPath is false', () => {
-    render(<StatusBar {...defaultProps} shimInPath={false} />)
+  it('shows Install shim button when shimInstalled is false', () => {
+    render(<StatusBar {...defaultProps} shimInstalled={false} shimInPath={false} />)
     expect(screen.getByRole('alert')).toBeInTheDocument()
     expect(screen.getByText('Install shim')).toBeInTheDocument()
+  })
+
+  it('shows PATH export line when installed but not in PATH', () => {
+    render(<StatusBar {...defaultProps} shimInstalled={true} shimInPath={false} />)
+    expect(screen.getByRole('alert')).toBeInTheDocument()
     expect(screen.getByText(defaultProps.pathExportLine)).toBeInTheDocument()
+    expect(screen.queryByText('Install shim')).not.toBeInTheDocument()
   })
 
   it('calls onSetTheme when a theme button is clicked', async () => {

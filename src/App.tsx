@@ -17,6 +17,7 @@ export default function App() {
     <div className="app">
       <StatusBar
         globalVersion={global.globalVersion}
+        shimInstalled={global.shimInstalled}
         shimInPath={global.shimInPath}
         pathExportLine={global.pathExportLine}
         theme={global.theme}

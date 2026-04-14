@@ -7,15 +7,19 @@ import { Theme } from '../hooks/useGlobal'
 
 interface StatusBarProps {
   globalVersion: string | null
+  /** Whether the shim binary files are installed in ~/.jdkm/bin/ */
+  shimInstalled: boolean
+  /** Whether ~/.jdkm/bin is on the system PATH */
   shimInPath: boolean
   pathExportLine: string
   theme: Theme
-  onInstallShim: () => void
+  onInstallShim: () => Promise<void>
   onSetTheme: (theme: Theme) => void
 }
 
 export function StatusBar({
   globalVersion,
+  shimInstalled,
   shimInPath,
   pathExportLine,
   theme,
@@ -29,13 +33,19 @@ export function StatusBar({
         <span className="status-bar__value">{globalVersion ?? 'Not set'}</span>
       </div>
 
-      {!shimInPath && (
+      {!shimInstalled && (
         <div className="status-bar__warning" role="alert">
-          <span>Add to PATH to activate:</span>
-          <code className="status-bar__code">{pathExportLine}</code>
+          <span>Shim not installed:</span>
           <button onClick={onInstallShim} className="status-bar__btn-install">
             Install shim
           </button>
+        </div>
+      )}
+
+      {shimInstalled && !shimInPath && (
+        <div className="status-bar__warning" role="alert">
+          <span>Add to PATH to activate:</span>
+          <code className="status-bar__code">{pathExportLine}</code>
         </div>
       )}
 
