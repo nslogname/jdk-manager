@@ -1,51 +1,76 @@
-import { useState } from "react";
-import reactLogo from "./assets/react.svg";
-import { invoke } from "@tauri-apps/api/core";
-import "./App.css";
+import { useState } from 'react'
+import { useGlobal } from './hooks/useGlobal'
+import { useVersions } from './hooks/useVersions'
+import { StatusBar } from './components/StatusBar'
+import { VersionList } from './components/VersionList'
+import { Settings } from './components/Settings'
+import type { JdkSource } from './lib/tauri'
+import './App.css'
 
-function App() {
-  const [greetMsg, setGreetMsg] = useState("");
-  const [name, setName] = useState("");
-
-  async function greet() {
-    // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
-    setGreetMsg(await invoke("greet", { name }));
-  }
+export default function App() {
+  const global = useGlobal()
+  const [source, setSource] = useState<JdkSource>('openjdk')
+  const versions = useVersions(source)
+  const [showSettings, setShowSettings] = useState(false)
 
   return (
-    <main className="container">
-      <h1>Welcome to Tauri + React</h1>
+    <div className="app">
+      <StatusBar
+        globalVersion={global.globalVersion}
+        shimInPath={global.shimInPath}
+        pathExportLine={global.pathExportLine}
+        theme={global.theme}
+        onInstallShim={global.installShim}
+        onSetTheme={global.setTheme}
+      />
 
-      <div className="row">
-        <a href="https://vite.dev" target="_blank">
-          <img src="/vite.svg" className="logo vite" alt="Vite logo" />
-        </a>
-        <a href="https://tauri.app" target="_blank">
-          <img src="/tauri.svg" className="logo tauri" alt="Tauri logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <p>Click on the Tauri, Vite, and React logos to learn more.</p>
-
-      <form
-        className="row"
-        onSubmit={(e) => {
-          e.preventDefault();
-          greet();
-        }}
-      >
-        <input
-          id="greet-input"
-          onChange={(e) => setName(e.currentTarget.value)}
-          placeholder="Enter a name..."
+      <div className="app__body">
+        <VersionList
+          source={source}
+          versions={versions.versions}
+          installed={global.installed}
+          globalVersion={global.globalVersion}
+          progress={versions.progress}
+          loading={versions.loading}
+          refreshing={versions.refreshing}
+          onSourceChange={setSource}
+          onInstall={versions.install}
+          onUninstall={async (v) => {
+            await versions.uninstall(v)
+            await global.refresh()
+          }}
+          onSetGlobal={async (v) => {
+            await global.setGlobalVersion(v)
+          }}
+          onRefresh={versions.refresh}
         />
-        <button type="submit">Greet</button>
-      </form>
-      <p>{greetMsg}</p>
-    </main>
-  );
-}
 
-export default App;
+        {showSettings && (
+          <Settings
+            installed={global.installed}
+            shimInstalled={global.shimInstalled}
+            shimInPath={global.shimInPath}
+            pathExportLine={global.pathExportLine}
+            theme={global.theme}
+            onInstallShim={global.installShim}
+            onUninstall={async (v) => {
+              await versions.uninstall(v)
+              await global.refresh()
+            }}
+            onClose={() => setShowSettings(false)}
+          />
+        )}
+      </div>
+
+      {/* Settings toggle button — bottom-right floating */}
+      <button
+        className="app__settings-toggle"
+        onClick={() => setShowSettings((s) => !s)}
+        aria-label="Toggle settings"
+        aria-expanded={showSettings}
+      >
+        ⚙
+      </button>
+    </div>
+  )
+}
