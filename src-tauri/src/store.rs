@@ -1,4 +1,4 @@
-use crate::types::{InstalledJdk, JdkSource, VersionMeta};
+use crate::types::{InstalledJdk, VersionMeta};
 use anyhow::Result;
 use std::path::Path;
 
@@ -52,6 +52,7 @@ pub fn jdk_path(jdkm_dir: &Path, version: &str) -> std::path::PathBuf {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::types::JdkSource;
     use tempfile::TempDir;
 
     fn make_fake_jdk(store_dir: &Path, version: &str, source: JdkSource) {

@@ -1,4 +1,4 @@
-use crate::types::{AppConfig, JdkSource};
+use crate::types::AppConfig;
 use anyhow::Result;
 use std::path::Path;
 
@@ -23,6 +23,7 @@ pub fn write_config(jdkm_dir: &Path, config: &AppConfig) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::types::JdkSource;
     use tempfile::TempDir;
 
     #[test]
