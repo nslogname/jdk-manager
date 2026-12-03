@@ -6,6 +6,10 @@ use std::path::PathBuf;
 pub enum JdkSource {
     Openjdk,
     Corretto,
+    Zulu,
+    Liberica,
+    Semeru,
+    Microsoft,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -33,6 +37,11 @@ pub struct InstalledJdk {
 pub struct AppConfig {
     pub theme: String,
     pub source: JdkSource,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub install_dir: Option<String>,
+    /// "tray" = minimize to tray on close; absent/None = quit
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub close_behavior: Option<String>,
 }
 
 impl Default for AppConfig {
@@ -40,8 +49,24 @@ impl Default for AppConfig {
         Self {
             theme: "dark".to_string(),
             source: JdkSource::Openjdk,
+            install_dir: None,
+            close_behavior: None,
         }
     }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ProjectEntry {
+    pub path: String,
+    pub jdk_version: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub jdk_source: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+pub struct ProjectsFile {
+    pub projects: Vec<ProjectEntry>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

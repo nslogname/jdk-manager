@@ -2,31 +2,80 @@
   display: flex;
   align-items: center;
   gap: 16px;
-  padding: 8px 16px;
+  /* left padding clears macOS traffic lights (~72px); right stays 16px */
+  padding: 0 16px 0 80px;
   background: var(--color-surface);
   border-bottom: 1px solid var(--color-border);
-  min-height: 44px;
+  height: 38px;
+  flex-shrink: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-app-region: drag;
+}
+
+/* interactive children must opt out of drag so clicks still work */
+.status-bar button,
+.status-bar code,
+.icon-select,
+.icon-select__menu {
+  -webkit-app-region: no-drag;
+}
+
+.status-bar__indicator {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 4px;
+}
+
+.status-bar__sep {
+  width: 1px;
+  height: 14px;
+  background: var(--color-border);
+  flex-shrink: 0;
+  margin: 0 2px;
+}
+
+.status-bar__dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
   flex-shrink: 0;
 }
 
-.status-bar__version {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
+.status-bar__dot--set {
+  background: var(--color-accent);
+  box-shadow: 0 0 4px color-mix(in srgb, var(--color-accent) 50%, transparent);
 }
 
-.status-bar__label {
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--color-text-muted);
+/* dark: red dot when not set */
+.status-bar__dot--unset {
+  background: var(--color-danger);
+}
+
+/* light: gray dot when not set */
+[data-theme="light"] .status-bar__dot--unset {
+  background: var(--color-text-muted);
+  opacity: 0.45;
 }
 
 .status-bar__value {
   font-size: 13px;
-  font-weight: 600;
-  color: var(--color-accent);
+  font-weight: 500;
+  color: var(--color-text);
   font-variant-numeric: tabular-nums;
+}
+
+.status-bar__source {
+  font-size: 11px;
+  color: var(--color-text-muted);
+}
+
+.status-bar__value-unset {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--color-text-muted);
 }
 
 .status-bar__warning {
@@ -60,28 +109,108 @@
   opacity: 0.85;
 }
 
-.status-bar__themes {
+.status-bar__controls {
   display: flex;
+  align-items: center;
   gap: 4px;
   margin-left: auto;
 }
 
-.status-bar__theme-btn {
-  font-size: 11px;
-  padding: 3px 8px;
+.status-bar__icon-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 6px;
   border-radius: var(--radius-sm);
   color: var(--color-text-muted);
   border: 1px solid transparent;
   transition: all var(--duration-fast) var(--ease-out);
-  text-transform: capitalize;
 }
 
-.status-bar__theme-btn:hover {
+.status-bar__icon-btn:hover {
   color: var(--color-text);
   border-color: var(--color-border);
+  background: var(--color-surface-raised);
 }
 
-.status-bar__theme-btn--active {
+/* ── Icon Select Dropdown ── */
+
+.icon-select {
+  position: relative;
+}
+
+.icon-select__trigger {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 6px;
+  border-radius: var(--radius-sm);
+  color: var(--color-text-muted);
+  border: 1px solid transparent;
+  transition: all var(--duration-fast) var(--ease-out);
+  line-height: 1;
+}
+
+.icon-select__trigger:hover {
+  color: var(--color-text);
+  border-color: var(--color-border);
+  background: var(--color-surface-raised);
+}
+
+.icon-select__trigger--open {
   color: var(--color-accent);
   border-color: var(--color-accent);
+  background: var(--color-surface-raised);
 }
+
+.icon-select__chevron {
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.icon-select__trigger--open .icon-select__chevron {
+  transform: rotate(180deg);
+}
+
+.icon-select__lang-text {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1;
+}
+
+.icon-select__menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  min-width: 110px;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  z-index: 100;
+  list-style: none;
+  padding: 4px;
+  margin: 0;
+}
+
+.icon-select__option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: calc(var(--radius-sm) - 2px);
+  cursor: pointer;
+  color: var(--color-text-muted);
+  font-size: 12px;
+  transition: all var(--duration-fast) var(--ease-out);
+}
+
+.icon-select__option:hover {
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.icon-select__option--active {
+  color: var(--color-accent);
+}
+

@@ -5,12 +5,14 @@ import { StatusBar } from './StatusBar'
 
 const defaultProps = {
   globalVersion: null,
+  globalSource: null,
   shimInstalled: true,
   shimInPath: true,
   pathExportLine: 'export PATH="/usr/local/bin/jdk:$PATH"',
   theme: 'dark' as const,
   onInstallShim: vi.fn(),
   onSetTheme: vi.fn(),
+  onOpenSettings: vi.fn(),
 }
 
 describe('StatusBar', () => {
@@ -32,11 +34,13 @@ describe('StatusBar', () => {
     expect(screen.queryByText('Install shim')).not.toBeInTheDocument()
   })
 
-  it('calls onSetTheme when a theme button is clicked', async () => {
+  it('calls onSetTheme when a theme option is selected', async () => {
     const onSetTheme = vi.fn()
     const user = userEvent.setup()
     render(<StatusBar {...defaultProps} onSetTheme={onSetTheme} />)
-    await user.click(screen.getByRole('button', { name: '浅色' }))
+    // Open theme dropdown (trigger label = current theme "深色")
+    await user.click(screen.getByRole('button', { name: '深色' }))
+    await user.click(screen.getByRole('option', { name: '浅色' }))
     expect(onSetTheme).toHaveBeenCalledWith('light')
   })
 })

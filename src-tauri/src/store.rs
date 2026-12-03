@@ -2,6 +2,31 @@ use crate::types::{InstalledJdk, VersionMeta};
 use anyhow::Result;
 use std::path::Path;
 
+/// Semantic version comparison including build number (after '+') as tiebreaker.
+/// Returns Ordering for descending sort (b vs a).
+fn cmp_version(a: &str, b: &str) -> std::cmp::Ordering {
+    let parse = |v: &str| -> (Vec<u64>, u64) {
+        let (base, build) = match v.split_once('+') {
+            Some((b, n)) => (b, n.parse::<u64>().unwrap_or(0)),
+            None => (v, 0),
+        };
+        let parts = base.split('.').map(|s| s.parse::<u64>().unwrap_or(0)).collect();
+        (parts, build)
+    };
+    let (pa, ba) = parse(a);
+    let (pb, bb) = parse(b);
+    for i in 0..pa.len().max(pb.len()) {
+        let a_seg = pa.get(i).copied().unwrap_or(0);
+        let b_seg = pb.get(i).copied().unwrap_or(0);
+        match b_seg.cmp(&a_seg) {
+            std::cmp::Ordering::Equal => continue,
+            ord => return ord,
+        }
+    }
+    // Base versions equal: compare build number (descending)
+    bb.cmp(&ba)
+}
+
 pub fn list_installed(jdkm_dir: &Path) -> Result<Vec<InstalledJdk>> {
     let store = jdkm_dir.join("store");
     if !store.exists() {
@@ -23,7 +48,7 @@ pub fn list_installed(jdkm_dir: &Path) -> Result<Vec<InstalledJdk>> {
             path: entry.path(),
         });
     }
-    result.sort_by(|a, b| b.version.cmp(&a.version));
+    result.sort_by(|a, b| cmp_version(&a.version, &b.version));
     Ok(result)
 }
 
@@ -47,6 +72,35 @@ pub fn set_global_version(jdkm_dir: &Path, version: &str) -> Result<()> {
 
 pub fn jdk_path(jdkm_dir: &Path, version: &str) -> std::path::PathBuf {
     jdkm_dir.join("store").join(version)
+}
+
+
+pub fn list_installed_at(store_dir: &Path) -> Result<Vec<InstalledJdk>> {
+    if !store_dir.exists() {
+        return Ok(vec![]);
+    }
+    let mut result = vec![];
+    for entry in std::fs::read_dir(store_dir)? {
+        let entry = entry?;
+        let meta_path = entry.path().join("meta.json");
+        if !meta_path.exists() {
+            continue;
+        }
+        let content = std::fs::read_to_string(&meta_path)?;
+        let meta: VersionMeta = serde_json::from_str(&content)?;
+        result.push(InstalledJdk {
+            version: meta.version,
+            source: meta.source,
+            installed_at: meta.installed_at,
+            path: entry.path(),
+        });
+    }
+    result.sort_by(|a, b| cmp_version(&a.version, &b.version));
+    Ok(result)
+}
+
+pub fn jdk_path_at(store_dir: &Path, version: &str) -> std::path::PathBuf {
+    store_dir.join(version)
 }
 
 #[cfg(test)]

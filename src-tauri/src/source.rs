@@ -46,6 +46,10 @@ pub async fn fetch_versions(source: &JdkSource) -> Result<Vec<JdkVersion>> {
     let distribution = match source {
         JdkSource::Openjdk => "temurin",
         JdkSource::Corretto => "corretto",
+        JdkSource::Zulu => "zulu",
+        JdkSource::Liberica => "liberica",
+        JdkSource::Semeru => "semeru",
+        JdkSource::Microsoft => "microsoft",
     };
     let url = format!(
         "https://api.foojay.io/disco/v3.0/packages\
@@ -55,8 +59,7 @@ pub async fn fetch_versions(source: &JdkSource) -> Result<Vec<JdkVersion>> {
         &package_type=jdk\
         &archive_type=tar.gz\
         &release_status=ga\
-        &directly_downloadable=true\
-        &latest=available",
+        &directly_downloadable=true",
     );
 
     let resp: FoojayResponse = client.get(&url).send().await?.json().await?;

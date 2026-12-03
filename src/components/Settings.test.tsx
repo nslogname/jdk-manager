@@ -1,33 +1,19 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { Settings } from './Settings'
-import type { InstalledJdk } from '../lib/tauri'
-
-const installedJdks: InstalledJdk[] = [
-  {
-    version: '21.0.3',
-    source: 'openjdk',
-    installedAt: '2026-04-14T00:00:00Z',
-    path: '/Users/user/.jdkm/versions/21.0.3',
-  },
-  {
-    version: '17.0.10',
-    source: 'corretto',
-    installedAt: '2026-04-13T00:00:00Z',
-    path: '/Users/user/.jdkm/versions/17.0.10',
-  },
-]
 
 const defaultProps = {
-  installed: installedJdks,
   shimInstalled: true,
   shimInPath: true,
   pathExportLine: 'export PATH="$HOME/.jdkm/shims:$PATH"',
   theme: 'dark' as const,
   onInstallShim: vi.fn(),
-  onUninstall: vi.fn(),
   onClose: vi.fn(),
+  installDir: null,
+  onPickDir: vi.fn(),
+  onResetDir: vi.fn(),
+  closeBehavior: 'quit' as const,
+  onSetCloseBehavior: vi.fn(),
 }
 
 describe('Settings', () => {
@@ -43,16 +29,4 @@ describe('Settings', () => {
     expect(screen.getByRole('button', { name: '安装 Shim' })).toBeInTheDocument()
   })
 
-  it('renders installed JDK list with remove buttons', async () => {
-    const onUninstall = vi.fn()
-    const user = userEvent.setup()
-    render(<Settings {...defaultProps} onUninstall={onUninstall} />)
-
-    expect(screen.getByText('21.0.3')).toBeInTheDocument()
-    expect(screen.getByText('17.0.10')).toBeInTheDocument()
-
-    const removeBtn = screen.getByRole('button', { name: '移除 JDK 21.0.3' })
-    await user.click(removeBtn)
-    expect(onUninstall).toHaveBeenCalledWith('21.0.3')
-  })
 })

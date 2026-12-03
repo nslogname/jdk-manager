@@ -1,5 +1,39 @@
 use std::path::{Path, PathBuf};
 
+/// Locate the real binary inside an extracted JDK directory.
+///
+/// Different distributions use different layouts:
+///   - Linux / direct:           bin/{cmd}
+///   - macOS bundle (Temurin…):  Contents/Home/bin/{cmd}
+///   - Zulu / extra nesting:     *.jdk/Contents/Home/bin/{cmd}
+fn find_bin(base: &Path, cmd: &str) -> Option<PathBuf> {
+    // Direct candidates at the first level
+    let direct = [
+        base.join("bin").join(cmd),
+        base.join("Contents").join("Home").join("bin").join(cmd),
+    ];
+    if let Some(p) = direct.into_iter().find(|p| p.exists()) {
+        return Some(p);
+    }
+    // One extra nesting level (e.g. zulu-21.jdk/Contents/Home/bin/)
+    if let Ok(entries) = std::fs::read_dir(base) {
+        for entry in entries.flatten() {
+            let sub = entry.path();
+            if !sub.is_dir() {
+                continue;
+            }
+            let candidates = [
+                sub.join("Contents").join("Home").join("bin").join(cmd),
+                sub.join("bin").join(cmd),
+            ];
+            if let Some(p) = candidates.into_iter().find(|p| p.exists()) {
+                return Some(p);
+            }
+        }
+    }
+    None
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     // argv[0] is the shim path; get the filename to know which command to proxy
@@ -9,20 +43,16 @@ fn main() {
         .unwrap_or("java");
 
     let jdkm_dir = jdkm_home();
-    let version = resolve_version(&jdkm_dir);
-    let real_bin = jdkm_dir
-        .join("store")
-        .join(&version)
-        .join("bin")
-        .join(cmd_name);
+    let (version, source) = resolve_version_source(&jdkm_dir);
+    let base = resolve_store_path(&jdkm_dir, &version, source.as_deref());
 
-    if !real_bin.exists() {
+    let Some(real_bin) = find_bin(&base, cmd_name) else {
         eprintln!(
-            "[jdkm] JDK {} not installed. Open jdk-desktop to install it.",
+            "[jdkm] JDK {} not installed. Open JDK Manager to install it.",
             version
         );
         std::process::exit(1);
-    }
+    };
 
     let err = exec_replace(&real_bin, &args[1..]);
     eprintln!("[jdkm] exec failed: {err}");
@@ -35,20 +65,58 @@ fn jdkm_home() -> PathBuf {
         .join(".jdkm")
 }
 
-/// Walk up from CWD looking for .jdkrc; fall back to ~/.jdkm/default
-fn resolve_version(jdkm_dir: &Path) -> String {
-    if let Some(v) = find_jdkrc() {
-        return v;
+/// Walk up from CWD looking for .jdkrc; fall back to ~/.jdkm/default.
+/// Returns (version, Option<source>).
+fn resolve_version_source(jdkm_dir: &Path) -> (String, Option<String>) {
+    if let Some(entry) = find_jdkrc() {
+        return parse_jdkrc(&entry);
     }
     let default_file = jdkm_dir.join("default");
     if let Ok(content) = std::fs::read_to_string(&default_file) {
         let v = content.trim().to_string();
         if !v.is_empty() {
-            return v;
+            return parse_jdkrc(&v);
         }
     }
-    eprintln!("[jdkm] No global JDK set. Open jdk-desktop to configure.");
+    eprintln!("[jdkm] No global JDK set. Open JDK Manager to configure.");
     std::process::exit(1);
+}
+
+/// Parse ".jdkrc" content: "version:source" or legacy "version".
+fn parse_jdkrc(content: &str) -> (String, Option<String>) {
+    match content.split_once(':') {
+        Some((ver, src)) => (ver.to_string(), Some(src.to_string())),
+        None => (content.to_string(), None),
+    }
+}
+
+/// Find the store directory for the given version (and optional source).
+/// When source is specified, scans meta.json files to find the correct match.
+/// Falls back to version-only path for backward compatibility.
+fn resolve_store_path(jdkm_dir: &Path, version: &str, source: Option<&str>) -> PathBuf {
+    let store = jdkm_dir.join("store");
+    if let Some(src) = source {
+        if let Ok(entries) = std::fs::read_dir(&store) {
+            for entry in entries.flatten() {
+                let meta_path = entry.path().join("meta.json");
+                if meta_matches(&meta_path, version, src) {
+                    return entry.path();
+                }
+            }
+        }
+    }
+    // Fallback: version-only path (legacy .jdkrc or no source match found)
+    store.join(version)
+}
+
+/// Check if meta.json at `path` matches the given version and source.
+/// meta.json is compact JSON produced by serde_json::to_string.
+fn meta_matches(meta_path: &Path, version: &str, source: &str) -> bool {
+    let Ok(content) = std::fs::read_to_string(meta_path) else {
+        return false;
+    };
+    content.contains(&format!(r#""version":"{}""#, version))
+        && content.contains(&format!(r#""source":"{}""#, source))
 }
 
 fn find_jdkrc() -> Option<String> {

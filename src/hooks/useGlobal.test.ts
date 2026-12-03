@@ -3,6 +3,10 @@ import { describe, it, expect, vi, beforeEach, type Mock } from 'vitest'
 import { useGlobal } from './useGlobal'
 import { api } from '../lib/tauri'
 
+vi.mock('@tauri-apps/api/window', () => ({
+  getCurrentWindow: () => ({ setTheme: vi.fn().mockResolvedValue(undefined) }),
+}))
+
 vi.mock('../lib/tauri', () => ({
   api: {
     getGlobal: vi.fn().mockResolvedValue('21.0.1'),
@@ -12,6 +16,7 @@ vi.mock('../lib/tauri', () => ({
     getPathExportLine: vi.fn().mockResolvedValue('export PATH="~/.jdkm/bin:$PATH"'),
     setGlobal: vi.fn().mockResolvedValue(undefined),
     installShimFiles: vi.fn().mockResolvedValue(undefined),
+    syncTrayMenu: vi.fn().mockResolvedValue(undefined),
   },
 }))
 
@@ -29,6 +34,7 @@ describe('useGlobal', () => {
     m.getPathExportLine.mockResolvedValue('export PATH="~/.jdkm/bin:$PATH"')
     m.setGlobal.mockResolvedValue(undefined)
     m.installShimFiles.mockResolvedValue(undefined)
+    m.syncTrayMenu.mockResolvedValue(undefined)
   })
 
   it('initializes with loading=true then loading=false after data loads', async () => {
@@ -53,6 +59,8 @@ describe('useGlobal', () => {
       expect(result.current.loading).toBe(false)
     })
 
+    m.getGlobal.mockResolvedValue('17.0.5')
+
     await act(async () => {
       await result.current.setGlobalVersion('17.0.5')
     })
@@ -76,10 +84,10 @@ describe('useGlobal', () => {
     expect(result.current.theme).toBe('light')
 
     act(() => {
-      result.current.setTheme('purple')
+      result.current.setTheme('dark')
     })
 
-    expect(document.documentElement.getAttribute('data-theme')).toBe('purple')
-    expect(result.current.theme).toBe('purple')
+    expect(document.documentElement.getAttribute('data-theme')).toBe('dark')
+    expect(result.current.theme).toBe('dark')
   })
 })

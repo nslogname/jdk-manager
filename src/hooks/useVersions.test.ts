@@ -1,7 +1,7 @@
 import { renderHook, act, waitFor } from '@testing-library/react'
 import { describe, it, expect, vi, beforeEach, type Mock } from 'vitest'
 import { useVersions } from './useVersions'
-import { api, onDownloadProgress } from '../lib/tauri'
+import { api, onDownloadProgress, onInstallExtract } from '../lib/tauri'
 import type { JdkVersion } from '../lib/tauri'
 
 vi.mock('../lib/tauri', () => ({
@@ -10,12 +10,15 @@ vi.mock('../lib/tauri', () => ({
     refreshVersions: vi.fn().mockResolvedValue([]),
     installJdk: vi.fn().mockResolvedValue(undefined),
     uninstallJdk: vi.fn().mockResolvedValue(undefined),
+    cancelInstall: vi.fn().mockResolvedValue(undefined),
   },
   onDownloadProgress: vi.fn().mockResolvedValue(() => {}),
+  onInstallExtract: vi.fn().mockResolvedValue(() => {}),
 }))
 
 const m = api as unknown as Record<keyof typeof api, Mock>
 const mockedOnDownloadProgress = onDownloadProgress as unknown as Mock
+const mockedOnInstallExtract = onInstallExtract as unknown as Mock
 
 const makeVersion = (version: string): JdkVersion => ({
   version,
@@ -34,7 +37,9 @@ describe('useVersions', () => {
     m.refreshVersions.mockResolvedValue([])
     m.installJdk.mockResolvedValue(undefined)
     m.uninstallJdk.mockResolvedValue(undefined)
+    m.cancelInstall.mockResolvedValue(undefined)
     mockedOnDownloadProgress.mockResolvedValue(() => {})
+    mockedOnInstallExtract.mockResolvedValue(() => {})
   })
 
   it('loads versions via listVersions then refreshVersions on mount', async () => {

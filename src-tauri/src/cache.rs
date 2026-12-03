@@ -25,6 +25,10 @@ fn cache_filename(source: &JdkSource) -> &'static str {
     match source {
         JdkSource::Openjdk => "openjdk.json",
         JdkSource::Corretto => "corretto.json",
+        JdkSource::Zulu => "zulu.json",
+        JdkSource::Liberica => "liberica.json",
+        JdkSource::Semeru => "semeru.json",
+        JdkSource::Microsoft => "microsoft.json",
     }
 }
 

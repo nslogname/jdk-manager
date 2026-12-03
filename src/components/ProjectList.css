@@ -1,0 +1,295 @@
+.project-list {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  overflow: hidden;
+}
+
+.project-list__toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+  flex-shrink: 0;
+}
+
+.project-list__filter {
+  flex: 1;
+  max-width: 240px;
+  padding: 5px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  font-size: 13px;
+  outline: none;
+  transition: border-color var(--duration-fast) var(--ease-out);
+}
+
+.project-list__filter:focus {
+  border-color: var(--color-accent);
+}
+
+.project-list__filter::placeholder {
+  color: var(--color-text-muted);
+}
+
+.project-list__add-btn {
+  margin-left: auto;
+  padding: 5px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  font-size: 13px;
+  font-weight: 500;
+  transition: all var(--duration-fast) var(--ease-out);
+}
+
+.project-list__add-btn:hover:not(:disabled) {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.project-list__add-btn:disabled {
+  opacity: 0.5;
+}
+
+.project-list__state {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+
+/* ── Table ── */
+
+.project-list__table-wrap {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.project-list__table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 13px;
+}
+
+.col-name    { width: 160px; }
+.col-path    { width: auto; }
+.col-version { width: 240px; }
+.col-actions { width: 80px; }
+
+.project-list__table thead th {
+  position: sticky;
+  top: 0;
+  padding: 8px 12px;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-text-muted);
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.project-list__table tbody tr {
+  border-bottom: 1px solid var(--color-border);
+  transition: background var(--duration-fast) var(--ease-out);
+}
+
+.project-list__table tbody tr:hover {
+  background: var(--color-surface-raised);
+}
+
+.project-list__table td {
+  padding: 10px 12px;
+  vertical-align: middle;
+}
+
+/* Name cell */
+.cell-name {
+  font-weight: 500;
+  color: var(--color-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Path cell */
+.cell-path {
+  display: flex !important;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.cell-path__text {
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 1;
+  min-width: 0;
+}
+
+.cell-path__copy {
+  flex-shrink: 0;
+  color: var(--color-text-muted);
+  padding: 2px 4px;
+  border-radius: var(--radius-sm);
+  transition: color var(--duration-fast) var(--ease-out);
+  display: flex;
+  align-items: center;
+}
+
+.cell-path__copy:hover {
+  color: var(--color-text);
+}
+
+/* Version cell */
+.cell-version__wrap {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.cell-version__warn {
+  flex-shrink: 0;
+  color: var(--color-warning);
+  display: flex;
+  align-items: center;
+}
+
+/* Custom version select trigger */
+.version-select__trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  padding: 4px 8px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  font-size: 12px;
+  cursor: pointer;
+  text-align: left;
+  outline: none;
+  transition: border-color var(--duration-fast) var(--ease-out);
+}
+
+.version-select__trigger:hover,
+.version-select__trigger--open {
+  border-color: var(--color-accent);
+}
+
+.version-select__trigger--missing {
+  border-color: var(--color-warning);
+  color: var(--color-warning);
+}
+
+.version-select__label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.version-select__chevron {
+  flex-shrink: 0;
+  opacity: 0.5;
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.version-select__trigger--open .version-select__chevron {
+  transform: rotate(180deg);
+}
+
+/* Backdrop — closes dropdown on outside click */
+.version-select__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 99;
+}
+
+/* Dropdown menu — fixed so it escapes table overflow */
+.version-select__menu {
+  position: fixed;
+  z-index: 100;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  overflow: hidden;
+  padding: 3px 0;
+}
+
+.version-select__option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  font-size: 12px;
+  cursor: pointer;
+  color: var(--color-text);
+  white-space: nowrap;
+  transition: background var(--duration-fast);
+  user-select: none;
+}
+
+.version-select__option-source {
+  font-size: 11px;
+  color: var(--color-text-muted);
+  margin-left: auto;
+  padding-left: 12px;
+}
+
+.version-select__option:hover {
+  background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+}
+
+.version-select__option--active {
+  color: var(--color-accent);
+}
+
+.version-select__option--active::before {
+  content: '✓ ';
+}
+
+.version-select__option--disabled {
+  color: var(--color-warning);
+  cursor: default;
+  opacity: 0.7;
+}
+
+.version-select__option--disabled:hover {
+  background: transparent;
+}
+
+/* Actions cell */
+.cell-actions {
+  text-align: right;
+}
+
+.cell-actions__remove {
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  font-size: 12px;
+  color: var(--color-danger);
+  transition: all var(--duration-fast) var(--ease-out);
+}
+
+.cell-actions__remove:hover {
+  background: color-mix(in srgb, var(--color-danger) 10%, transparent);
+  border-color: var(--color-danger);
+}

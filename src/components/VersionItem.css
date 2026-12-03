@@ -1,8 +1,8 @@
 .version-item {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr 90px 120px;
   align-items: center;
-  justify-content: space-between;
-  padding: 10px 16px;
+  padding: 9px 16px;
   border-bottom: 1px solid var(--color-border);
   transition: background var(--duration-fast) var(--ease-out);
 }
@@ -15,10 +15,13 @@
   border-left: 2px solid var(--color-accent);
 }
 
+/* ── Info ── */
+
 .version-item__info {
   display: flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
 }
 
 .version-item__version {
@@ -41,66 +44,263 @@
 .version-item__source {
   font-size: 11px;
   color: var(--color-text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
 }
+
+/* ── Status Badge ── */
+
+.version-item__status {
+  display: flex;
+  align-items: center;
+}
+
+.version-item__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 20px;
+  border: 1px solid transparent;
+}
+
+.version-item__badge--current {
+  background: var(--color-accent-dim);
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.version-item__badge--installed {
+  background: color-mix(in srgb, var(--color-text-muted) 12%, transparent);
+  color: var(--color-text-muted);
+  border-color: color-mix(in srgb, var(--color-text-muted) 30%, transparent);
+}
+
+.version-item__badge--none {
+  color: var(--color-text-muted);
+  font-size: 11px;
+  padding: 2px 8px;
+  border: 1px solid color-mix(in srgb, var(--color-text-muted) 25%, transparent);
+  background: none;
+  border-radius: 20px;
+}
+
+/* ── Actions ── */
 
 .version-item__actions {
   display: flex;
   align-items: center;
-  gap: 6px;
-}
-
-.version-item__btn {
-  font-size: 12px;
-  padding: 4px 12px;
-  border-radius: var(--radius-sm);
-  transition: opacity var(--duration-fast) var(--ease-out);
-}
-
-.version-item__btn:hover:not(:disabled) {
-  opacity: 0.85;
-}
-
-.version-item__btn:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
-.version-item__btn--primary {
-  background: var(--color-accent);
-  color: #fff;
-}
-
-.version-item__btn--danger {
-  background: var(--color-danger);
-  color: #fff;
+  justify-content: flex-end;
 }
 
 .version-item__btn--install {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  padding: 5px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
   background: var(--color-surface-raised);
   color: var(--color-text);
-  border: 1px solid var(--color-border);
+  cursor: pointer;
+  transition: all var(--duration-fast) var(--ease-out);
 }
+
+.version-item__btn--install:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+/* ── More dropdown ── */
+
+.version-item__more {
+  position: relative;
+}
+
+.version-item__more-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  padding: 5px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  cursor: pointer;
+  transition: all var(--duration-fast) var(--ease-out);
+}
+
+.version-item__more-btn svg {
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.version-item__more-btn--open svg {
+  transform: rotate(180deg);
+}
+
+.version-item__more-btn:hover,
+.version-item__more-btn--open {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.version-item__more-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
+  min-width: 120px;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  z-index: 100;
+  list-style: none;
+  padding: 4px;
+  margin: 0;
+}
+
+.version-item__more-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  border: none;
+  background: none;
+  color: var(--color-text);
+  font-size: 13px;
+  cursor: pointer;
+  transition: background var(--duration-fast) var(--ease-out);
+  text-align: left;
+}
+
+.version-item__more-item:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--color-text) 8%, transparent);
+}
+
+.version-item__more-item:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.version-item__more-item--danger {
+  color: var(--color-danger);
+}
+
+.version-item__more-item--danger:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--color-danger) 10%, transparent);
+}
+
+/* ── Progress ── */
 
 .version-item__progress {
   display: flex;
   align-items: center;
   gap: 8px;
-  min-width: 140px;
+  min-width: 110px;
+}
+
+.version-item__progress-track {
+  width: 56px;
+  height: 4px;
+  background: color-mix(in srgb, var(--color-accent) 20%, transparent);
+  border-radius: 2px;
+  overflow: hidden;
+  flex-shrink: 0;
 }
 
 .version-item__progress-bar {
-  flex: 1;
-  height: 4px;
+  height: 100%;
   background: var(--color-accent);
   border-radius: 2px;
-  max-width: 100px;
   transition: width var(--duration-fast) linear;
+}
+
+@keyframes progress-slide {
+  0%   { transform: translateX(-100%); }
+  100% { transform: translateX(500%); }
+}
+
+.version-item__progress-bar--indeterminate {
+  width: 40% !important;
+  animation: progress-slide 1.2s ease-in-out infinite;
 }
 
 .version-item__progress-label {
   font-size: 11px;
   color: var(--color-text-muted);
-  min-width: 30px;
+  white-space: nowrap;
+  text-align: right;
+}
+
+/* ── Error badge ── */
+
+.version-item__badge--error {
+  background: color-mix(in srgb, var(--color-danger) 12%, transparent);
+  color: var(--color-danger);
+  border-color: color-mix(in srgb, var(--color-danger) 40%, transparent);
+}
+
+/* ── Paused badge ── */
+
+.version-item__badge--paused {
+  background: color-mix(in srgb, var(--color-text-muted) 12%, transparent);
+  color: var(--color-text-muted);
+  border-color: color-mix(in srgb, var(--color-text-muted) 30%, transparent);
+}
+
+/* ── Download status (in status column during active ops) ── */
+
+.version-item__dl-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.version-item__dl-pct {
+  font-size: 11px;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+  min-width: 28px;
+}
+
+.version-item__progress-track--sm {
+  width: 48px;
+}
+
+/* ── Control buttons (pause / stop / retry) ── */
+
+.version-item__ctrl-btns {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.version-item__ctrl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-raised);
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition: all var(--duration-fast) var(--ease-out);
+  flex-shrink: 0;
+}
+
+.version-item__ctrl-btn:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.version-item__ctrl-btn--danger:hover {
+  border-color: var(--color-danger);
+  color: var(--color-danger);
 }

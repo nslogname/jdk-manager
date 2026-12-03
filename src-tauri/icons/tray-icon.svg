@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  JDK Desktop — macOS menu bar tray icon (64×64)
+  Style: flat-top hexagon (JS logo family) containing bold "J"
+  Color: pure black on transparent — macOS template image
+         (system auto-tints: black on light bar, white on dark bar)
+
+  Hexagon: flat-top, R=28, center=(32,32)
+    Vertices: right(60,32) upper-right(46,8) upper-left(18,8)
+              left(4,32)   lower-left(18,56) lower-right(46,56)
+  Hex stroke 3.5: outer boundary at x=2.25 / x=61.75, y=6.25 / y=57.75 — fits in 64×64 ✓
+  Inner boundary (hex stroke half=1.75): left flat y-range [32]: x=5.75
+
+  J sizing:
+    stroke-width=9 (radius=4.5)
+    max path Y ≤ inner-bottom(54.25) - 4.5 = 49.75 → use 49
+    min path Y ≥ inner-top(9.75) + 4.5 = 14.25 → use 15
+    hook-end X (18) checked against left-diagonal inner boundary ✓
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <path d="M 60,32 L 46,8 L 18,8 L 4,32 L 18,56 L 46,56 Z"
+        fill="none"
+        stroke="black"
+        stroke-width="3.5"
+        stroke-linejoin="round"/>
+
+  <path d="M 37,15 L 37,36 Q 37,49 27,49 Q 18,49 18,43"
+        fill="none"
+        stroke="black"
+        stroke-width="9"
+        stroke-linecap="round"/>
+</svg>

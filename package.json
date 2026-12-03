@@ -1,5 +1,5 @@
 {
-  "name": "tauri-app",
+  "name": "jdk-manager",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -7,12 +7,16 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
-    "tauri": "tauri dev",
+    "tauri-dev": "tauri dev",
+    "tauri-build": "tauri build",
+    "tauri-build:intel": "bash scripts/build-intel.sh",
+    "tauri-build:all": "bash scripts/build-all.sh",
     "test": "vitest run --passWithNoTests",
     "test:watch": "vitest"
   },
   "dependencies": {
     "@tauri-apps/api": "^2",
+    "@tauri-apps/plugin-dialog": "^2.7.0",
     "@tauri-apps/plugin-opener": "^2",
     "i18next": "^26.0.4",
     "react": "^19.1.0",

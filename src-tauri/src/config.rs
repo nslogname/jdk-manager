@@ -38,12 +38,16 @@ mod tests {
     fn write_then_read_roundtrips() {
         let dir = TempDir::new().unwrap();
         let cfg = AppConfig {
-            theme: "purple".to_string(),
+            theme: "light".to_string(),
             source: JdkSource::Corretto,
+            install_dir: Some("/custom/jdks".to_string()),
+            close_behavior: Some("tray".to_string()),
         };
         write_config(dir.path(), &cfg).unwrap();
         let read = read_config(dir.path()).unwrap();
-        assert_eq!(read.theme, "purple");
+        assert_eq!(read.theme, "light");
         assert_eq!(read.source, JdkSource::Corretto);
+        assert_eq!(read.install_dir, Some("/custom/jdks".to_string()));
+        assert_eq!(read.close_behavior, Some("tray".to_string()));
     }
 }

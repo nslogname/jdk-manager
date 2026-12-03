@@ -40,33 +40,51 @@ const defaultProps = {
   onUninstall: vi.fn(),
   onSetGlobal: vi.fn(),
   onRefresh: vi.fn(),
+  onUpgrade: vi.fn(),
+  onPause: vi.fn(),
+  onStop: vi.fn(),
+  onRetry: vi.fn(),
 }
 
 describe('VersionList', () => {
-  it('renders source tabs and selects openjdk by default', () => {
+  it('renders source dropdown showing openjdk by default', () => {
     render(<VersionList {...defaultProps} />)
+    // Trigger button label = current source name
+    expect(screen.getByRole('button', { name: 'OpenJDK (Temurin)' })).toBeInTheDocument()
+  })
 
-    const openjdkTab = screen.getByRole('tab', { name: 'OpenJDK' })
-    const correttoTab = screen.getByRole('tab', { name: 'Corretto' })
-
-    expect(openjdkTab).toBeInTheDocument()
-    expect(correttoTab).toBeInTheDocument()
-    expect(openjdkTab).toHaveAttribute('aria-selected', 'true')
-    expect(correttoTab).toHaveAttribute('aria-selected', 'false')
+  it('renders group headers for each major version', () => {
+    render(<VersionList {...defaultProps} />)
+    const headers = screen.getAllByRole('button').map(b => b.textContent ?? '')
+    expect(headers.some(t => t.includes('JDK 21'))).toBe(true)
+    expect(headers.some(t => t.includes('JDK 17'))).toBe(true)
+    expect(headers.some(t => t.includes('JDK 22'))).toBe(true)
   })
 
   it('filters to LTS only when lts filter is selected', async () => {
     const user = userEvent.setup()
     render(<VersionList {...defaultProps} />)
 
-    // Initially all 3 versions are shown
+    // Expand all groups first
+    for (const btn of screen.getAllByRole('button', { name: /^JDK/i })) {
+      if (btn.getAttribute('aria-expanded') === 'false') {
+        await user.click(btn)
+      }
+    }
+
     expect(screen.getByText('21.0.3')).toBeInTheDocument()
     expect(screen.getByText('17.0.9')).toBeInTheDocument()
     expect(screen.getByText('22.0.1')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'LTS' }))
 
-    // Only LTS versions should remain
+    // Only LTS groups remain; expand them
+    for (const btn of screen.getAllByRole('button', { name: /^JDK/i })) {
+      if (btn.getAttribute('aria-expanded') === 'false') {
+        await user.click(btn)
+      }
+    }
+
     expect(screen.getByText('21.0.3')).toBeInTheDocument()
     expect(screen.getByText('17.0.9')).toBeInTheDocument()
     expect(screen.queryByText('22.0.1')).not.toBeInTheDocument()

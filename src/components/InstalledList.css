@@ -1,0 +1,97 @@
+.installed-list {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.installed-list__items {
+  list-style: none;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.installed-list__empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+/* ── Row ── */
+
+.installed-row {
+  display: grid;
+  grid-template-columns: 1fr 80px 120px;
+  align-items: center;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--color-border);
+  transition: background var(--duration-fast) var(--ease-out);
+}
+
+.installed-row:hover {
+  background: var(--color-surface-raised);
+}
+
+.installed-row--global {
+  border-left: 2px solid var(--color-accent);
+}
+
+/* ── Info ── */
+
+.installed-row__info {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.installed-row__version {
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text);
+}
+
+.installed-row__source {
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+/* ── Status ── */
+
+.installed-row__status {
+  display: flex;
+  align-items: center;
+}
+
+.installed-row__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+}
+
+.installed-row__badge--current {
+  background: var(--color-accent-dim);
+  color: var(--color-accent);
+}
+
+.installed-row__badge--muted {
+  color: var(--color-text-muted);
+  font-weight: 400;
+}
+
+/* ── Actions ── */
+
+.installed-row__actions {
+  display: flex;
+  justify-content: flex-end;
+}

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  JDK Desktop — main app icon (512×512, full-bleed)
+
+  Hexagon: flat-top, R=180, center=(256,256)
+  Inner hexagon (hex stroke=18 → inner boundary ≈ R_inner=162):
+    top/bottom flat edges: y ≈ 116 / 396
+    left/right vertices:   x ≈ 94  / 418
+
+  J sizing rule:
+    stroke-width=40 (radius=20)
+    max Y of path ≤ 376  (396-20 = inner bottom edge minus stroke radius)
+    min Y of path ≥ 136  (116+20)
+    min X (hook end) ≥ 182  (so leftmost stroke at 162, safely on flat-bottom zone x>166)
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%"   stop-color="#FFB74D"/>
+      <stop offset="45%"  stop-color="#FF6B35"/>
+      <stop offset="100%" stop-color="#3949AB"/>
+    </linearGradient>
+    <linearGradient id="hexFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%"   stop-color="white" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="white" stop-opacity="0.07"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="512" height="512" rx="115" ry="115" fill="url(#bg)"/>
+
+  <!-- Hexagon outline -->
+  <path d="M 436,256 L 346,100 L 166,100 L 76,256 L 166,412 L 346,412 Z"
+        fill="url(#hexFill)"
+        stroke="white"
+        stroke-width="18"
+        stroke-linejoin="round"/>
+
+  <!--
+    Letter "J"
+    Path max-Y = 355, stroke-radius = 20 → visual bottom = 375 < inner-bottom 396 ✓
+    Hook end x = 183, stroke-radius = 20 → leftmost stroke x = 163 (on flat-bottom zone) ✓
+  -->
+  <path d="M 295,138 L 295,295 Q 295,355 235,355 Q 183,355 183,300"
+        fill="none"
+        stroke="white"
+        stroke-width="40"
+        stroke-linecap="round"/>
+</svg>

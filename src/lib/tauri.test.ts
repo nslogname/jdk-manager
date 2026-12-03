@@ -10,14 +10,14 @@ vi.mock('@tauri-apps/api/event', () => ({
 
 import { invoke } from '@tauri-apps/api/core'
 import { listen } from '@tauri-apps/api/event'
-import { api, onDownloadProgress } from './tauri'
+import { api, onDownloadProgress, onInstallExtract } from './tauri'
 
 describe('tauri api', () => {
   beforeEach(() => {
     vi.clearAllMocks()
   })
 
-  it('exports api object with all 12 methods', () => {
+  it('exports api object with all 22 methods', () => {
     expect(typeof api.listVersions).toBe('function')
     expect(typeof api.refreshVersions).toBe('function')
     expect(typeof api.listInstalled).toBe('function')
@@ -30,14 +30,25 @@ describe('tauri api', () => {
     expect(typeof api.getShimInPath).toBe('function')
     expect(typeof api.getPathExportLine).toBe('function')
     expect(typeof api.installShimFiles).toBe('function')
+    expect(typeof api.getInstallDir).toBe('function')
+    expect(typeof api.setInstallDir).toBe('function')
+    expect(typeof api.listProjects).toBe('function')
+    expect(typeof api.addProject).toBe('function')
+    expect(typeof api.removeProject).toBe('function')
+    expect(typeof api.setProjectJdk).toBe('function')
+    expect(typeof api.cancelInstall).toBe('function')
+    expect(typeof api.getCloseBehavior).toBe('function')
+    expect(typeof api.setCloseBehavior).toBe('function')
+    expect(typeof api.syncTrayMenu).toBe('function')
   })
 
-  it('exports onDownloadProgress as a function', () => {
+  it('exports event listeners as functions', () => {
     expect(typeof onDownloadProgress).toBe('function')
+    expect(typeof onInstallExtract).toBe('function')
   })
 
-  it('api has exactly 12 methods', () => {
-    expect(Object.keys(api)).toHaveLength(12)
+  it('api has exactly 22 methods', () => {
+    expect(Object.keys(api)).toHaveLength(22)
   })
 
   it('listVersions calls invoke with correct command and args', async () => {

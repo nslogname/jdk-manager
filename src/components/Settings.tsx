@@ -4,12 +4,10 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import './Settings.css'
-import type { InstalledJdk } from '../lib/tauri'
 import type { Theme } from '../hooks/useGlobal'
+import type { CloseBehavior } from '../hooks/useConfig'
 
 interface SettingsProps {
-  /** List of currently installed JDKs */
-  installed: InstalledJdk[]
   /** Whether the jdkm shim binary is installed */
   shimInstalled: boolean
   /** Whether the shim directory is on the system PATH */
@@ -20,21 +18,32 @@ interface SettingsProps {
   theme: Theme
   /** Callback to trigger shim installation */
   onInstallShim: () => Promise<void>
-  /** Callback to uninstall a JDK by version string */
-  onUninstall: (version: string) => void
   /** Callback to close the settings panel */
   onClose: () => void
+  /** Custom JDK install directory (null = default) */
+  installDir: string | null
+  /** Open directory picker and update install dir */
+  onPickDir: () => Promise<void>
+  /** Reset install dir to default */
+  onResetDir: () => Promise<void>
+  /** Current close behavior: 'quit' or 'tray' */
+  closeBehavior: CloseBehavior
+  /** Callback to update close behavior */
+  onSetCloseBehavior: (behavior: CloseBehavior) => Promise<void>
 }
 
 export function Settings({
-  installed,
   shimInstalled,
   shimInPath,
   pathExportLine,
   theme: _theme,
   onInstallShim,
-  onUninstall,
   onClose,
+  installDir,
+  onPickDir,
+  onResetDir,
+  closeBehavior,
+  onSetCloseBehavior,
 }: SettingsProps) {
   const { t } = useTranslation()
   const [shimError, setShimError] = useState<string | null>(null)
@@ -71,7 +80,20 @@ export function Settings({
           >
             {shimInstalled ? t('settings.shimInstalled') : t('settings.shimNotInstalled')}
           </span>
-          {!shimInstalled && (
+          {shimInstalled ? (
+            <button
+              className={`settings__shim-reload${shimLoading ? ' settings__shim-reload--spinning' : ''}`}
+              onClick={handleInstallShim}
+              disabled={shimLoading}
+              aria-label={t('settings.reinstallShim')}
+              title={t('settings.reinstallShim')}
+            >
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <polyline points="1 4 1 10 7 10" />
+                <path d="M3.51 15a9 9 0 1 0 .49-4.95" />
+              </svg>
+            </button>
+          ) : (
             <button
               className="settings__btn-install"
               onClick={handleInstallShim}
@@ -90,32 +112,72 @@ export function Settings({
         )}
       </section>
 
-      <section className="settings__section" aria-labelledby="installed-heading">
-        <h3 id="installed-heading" className="settings__section-title">
-          {t('settings.installedJdks', { count: installed.length })}
-        </h3>
-        {installed.length === 0 ? (
-          <p className="settings__empty">{t('settings.noJdks')}</p>
-        ) : (
-          <ul className="settings__installed-list">
-            {installed.map((jdk) => (
-              <li key={jdk.version} className="settings__installed-item">
-                <div className="settings__installed-info">
-                  <span className="settings__installed-version">{jdk.version}</span>
-                  <span className="settings__installed-source">{jdk.source}</span>
-                </div>
-                <button
-                  className="settings__btn-uninstall"
-                  onClick={() => onUninstall(jdk.version)}
-                  aria-label={t('settings.removeAriaLabel', { version: jdk.version })}
-                >
-                  {t('settings.remove')}
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+        <section className="settings__section">
+          <h3 className="settings__section-title">{t('settings.installDir')}</h3>
+          <div className="settings__dir-row">
+            <input
+              className="settings__dir-input"
+              type="text"
+              readOnly
+              value={installDir ?? t('settings.installDirDefault')}
+              title={installDir ?? ''}
+            />
+            {installDir && (
+              <button
+                className="settings__dir-icon-btn"
+                onClick={onResetDir}
+                aria-label={t('settings.resetDir')}
+                title={t('settings.resetDir')}
+              >
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              </button>
+            )}
+            <button
+              className="settings__dir-icon-btn settings__dir-icon-btn--edit"
+              onClick={onPickDir}
+              aria-label={t('settings.changeDir')}
+              title={t('settings.changeDir')}
+            >
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+              </svg>
+            </button>
+          </div>
+          {installDir && (
+            <p className="settings__warn-note">{t('settings.installDirWarning')}</p>
+          )}
+        </section>
+
+        <section className="settings__section">
+          <h3 className="settings__section-title">{t('settings.closeBehavior')}</h3>
+          <div className="settings__radio-group">
+            <label className="settings__radio-option">
+              <input
+                type="radio"
+                name="close-behavior"
+                value="quit"
+                checked={closeBehavior === 'quit'}
+                onChange={() => onSetCloseBehavior('quit')}
+              />
+              <span>{t('settings.closeBehaviorQuit')}</span>
+            </label>
+            <label className="settings__radio-option">
+              <input
+                type="radio"
+                name="close-behavior"
+                value="tray"
+                checked={closeBehavior === 'tray'}
+                onChange={() => onSetCloseBehavior('tray')}
+              />
+              <span>{t('settings.closeBehaviorTray')}</span>
+            </label>
+          </div>
+        </section>
+
     </aside>
   )
 }

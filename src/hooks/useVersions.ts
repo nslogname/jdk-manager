@@ -1,8 +1,8 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
-import { api, onDownloadProgress } from '../lib/tauri'
-import type { JdkVersion, JdkSource, DownloadProgress } from '../lib/tauri'
+import { api, onDownloadProgress, onInstallExtract } from '../lib/tauri'
+import type { JdkVersion, JdkSource, DownloadProgress, InstallPhase } from '../lib/tauri'
 
-export type InstallStatus = 'idle' | 'downloading' | 'done' | 'error'
+export type InstallStatus = 'idle' | 'downloading' | 'extracting' | 'uninstalling' | 'paused' | 'done' | 'error'
 
 export interface VersionProgress {
   status: InstallStatus
@@ -20,6 +20,8 @@ export interface VersionsState {
   refresh: () => Promise<void>
   install: (version: JdkVersion) => Promise<void>
   uninstall: (version: string) => Promise<void>
+  pauseInstall: (version: string) => Promise<void>
+  stopInstall: (version: string) => Promise<void>
 }
 
 export function useVersions(source: JdkSource): VersionsState {
@@ -29,6 +31,8 @@ export function useVersions(source: JdkSource): VersionsState {
   const [progress, setProgress] = useState<Record<string, VersionProgress>>({})
   const [error, setError] = useState<string | null>(null)
   const unlistenRef = useRef<(() => void) | null>(null)
+  const unlistenExtractRef = useRef<(() => void) | null>(null)
+  const intentionalCancelRef = useRef(new Set<string>())
 
   // Set up download progress listener once
   useEffect(() => {
@@ -39,7 +43,7 @@ export function useVersions(source: JdkSource): VersionsState {
       setProgress((prev) => ({
         ...prev,
         [p.version]: {
-          status: p.downloaded >= p.total ? 'done' : 'downloading',
+          status: 'downloading',
           downloaded: p.downloaded,
           total: p.total,
         },
@@ -52,10 +56,30 @@ export function useVersions(source: JdkSource): VersionsState {
       }
     })
 
+    onInstallExtract((phase: InstallPhase) => {
+      if (cancelled) return
+      setProgress((prev) => ({
+        ...prev,
+        [phase.version]: {
+          status: 'extracting',
+          downloaded: prev[phase.version]?.total ?? 0,
+          total: prev[phase.version]?.total ?? 0,
+        },
+      }))
+    }).then((unlisten) => {
+      if (cancelled) {
+        unlisten()
+      } else {
+        unlistenExtractRef.current = unlisten
+      }
+    })
+
     return () => {
       cancelled = true
       unlistenRef.current?.()
       unlistenRef.current = null
+      unlistenExtractRef.current?.()
+      unlistenExtractRef.current = null
     }
   }, [])
 
@@ -126,16 +150,46 @@ export function useVersions(source: JdkSource): VersionsState {
         },
       }))
     } catch (e) {
-      setProgress((prev) => ({
-        ...prev,
-        [version.version]: { status: 'error', downloaded: 0, total: 0 },
-      }))
-      throw e
+      if (!intentionalCancelRef.current.delete(version.version)) {
+        setProgress((prev) => ({
+          ...prev,
+          [version.version]: { status: 'error', downloaded: 0, total: 0 },
+        }))
+        throw e
+      }
+      // intentional cancel: state already set by pause/stop handler
     }
   }, [])
 
   const uninstall = useCallback(async (version: string) => {
-    await api.uninstallJdk(version)
+    setProgress((prev) => ({
+      ...prev,
+      [version]: { status: 'uninstalling', downloaded: 0, total: 0 },
+    }))
+    try {
+      await api.uninstallJdk(version)
+    } finally {
+      setProgress((prev) => {
+        const next = { ...prev }
+        delete next[version]
+        return next
+      })
+    }
+  }, [])
+
+  const pauseInstall = useCallback(async (version: string) => {
+    intentionalCancelRef.current.add(version)
+    await api.cancelInstall(version)
+    setProgress((prev) =>
+      prev[version]
+        ? { ...prev, [version]: { ...prev[version], status: 'paused' } }
+        : prev
+    )
+  }, [])
+
+  const stopInstall = useCallback(async (version: string) => {
+    intentionalCancelRef.current.add(version)
+    await api.cancelInstall(version)
     setProgress((prev) => {
       const next = { ...prev }
       delete next[version]
@@ -143,5 +197,5 @@ export function useVersions(source: JdkSource): VersionsState {
     })
   }, [])
 
-  return { versions, loading, refreshing, error, progress, refresh, install, uninstall }
+  return { versions, loading, refreshing, error, progress, refresh, install, uninstall, pauseInstall, stopInstall }
 }

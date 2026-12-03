@@ -29,6 +29,9 @@ const defaultProps = {
   onInstall: vi.fn(),
   onUninstall: vi.fn(),
   onSetGlobal: vi.fn(),
+  onPause: vi.fn(),
+  onStop: vi.fn(),
+  onRetry: vi.fn(),
 }
 
 describe('VersionItem', () => {
@@ -43,7 +46,7 @@ describe('VersionItem', () => {
     expect(screen.getByRole('button', { name: '安装' })).toBeInTheDocument()
   })
 
-  it('shows Set Global and Uninstall buttons for installed version', async () => {
+  it('shows More button for installed version and exposes apply/uninstall actions', async () => {
     const onSetGlobal = vi.fn()
     const onUninstall = vi.fn()
     const user = userEvent.setup()
@@ -55,15 +58,23 @@ describe('VersionItem', () => {
         onUninstall={onUninstall}
       />
     )
-    const setGlobalBtn = screen.getByRole('button', { name: '设为全局' })
-    const uninstallBtn = screen.getByRole('button', { name: '卸载' })
-    expect(setGlobalBtn).toBeInTheDocument()
-    expect(uninstallBtn).toBeInTheDocument()
 
-    await user.click(setGlobalBtn)
+    // Dropdown is closed initially
+    const moreBtn = screen.getByRole('button', { name: /更多/i })
+    expect(moreBtn).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /应用/i })).not.toBeInTheDocument()
+
+    // Open dropdown
+    await user.click(moreBtn)
+    expect(screen.getByRole('button', { name: /应用/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /卸载/ })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: /应用/ }))
     expect(onSetGlobal).toHaveBeenCalledWith('21.0.3')
 
-    await user.click(uninstallBtn)
+    // Reopen and click uninstall
+    await user.click(moreBtn)
+    await user.click(screen.getByRole('button', { name: /卸载/ }))
     expect(onUninstall).toHaveBeenCalledWith('21.0.3')
   })
 })

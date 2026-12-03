@@ -1,8 +1,9 @@
 import { useState, useEffect, useCallback } from 'react'
+import { getCurrentWindow } from '@tauri-apps/api/window'
 import { api } from '../lib/tauri'
 import type { InstalledJdk } from '../lib/tauri'
 
-export type Theme = 'dark' | 'light' | 'purple'
+export type Theme = 'dark' | 'light'
 
 export interface GlobalState {
   globalVersion: string | null
@@ -22,7 +23,7 @@ const THEME_KEY = 'jdkm-theme'
 
 function getStoredTheme(): Theme {
   const stored = localStorage.getItem(THEME_KEY)
-  if (stored === 'light' || stored === 'purple') return stored
+  if (stored === 'light') return stored
   return 'dark'
 }
 
@@ -50,6 +51,7 @@ export function useGlobal(): GlobalState {
       setShimInstalled(shimOk)
       setShimInPath(inPath)
       setPathExportLine(exportLine)
+      api.syncTrayMenu().catch(() => {})
     } finally {
       setLoading(false)
     }
@@ -62,12 +64,15 @@ export function useGlobal(): GlobalState {
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme)
     localStorage.setItem(THEME_KEY, theme)
+    const windowTheme = theme === 'light' ? 'light' : 'dark'
+    getCurrentWindow().setTheme(windowTheme).catch(console.error)
   }, [theme])
 
   const setGlobalVersion = useCallback(async (version: string) => {
     await api.setGlobal(version)
     setGlobalVersionState(version)
-  }, [])
+    await refresh()
+  }, [refresh])
 
   const installShim = useCallback(async () => {
     try {
