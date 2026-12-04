@@ -54,7 +54,9 @@ jobs:
           workspaces: src-tauri
 
       - name: Build jdkm-shim resource
-        run: cargo build --release --manifest-path src-tauri/Cargo.toml -p jdkm-shim
+        run: |
+          mkdir -p dist
+          cargo build --release --manifest-path src-tauri/Cargo.toml -p jdkm-shim
 
       - name: Run Rust workspace tests
         run: cargo test --manifest-path src-tauri/Cargo.toml --workspace

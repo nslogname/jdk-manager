@@ -17,7 +17,7 @@ jobs:
       matrix:
         include:
           - target: aarch64-apple-darwin
-            arch_label: arm64
+            arch_label: aarch64
           - target: x86_64-apple-darwin
             arch_label: x64
 
@@ -55,13 +55,21 @@ jobs:
           cp "src-tauri/target/${{ matrix.target }}/release/jdkm-shim" src-tauri/target/release/jdkm-shim
 
       - name: Build Tauri macOS DMG
-        run: pnpm tauri build --target "${{ matrix.target }}"
+        run: |
+          pnpm tauri build --target "${{ matrix.target }}" --bundles dmg
+          VERSION="${GITHUB_REF_NAME#v}"
+          if [[ -z "$VERSION" || "$VERSION" == "main" ]]; then
+            VERSION="$(node -p "require('./package.json').version")"
+          fi
+          mkdir -p release-out
+          DMG_SRC="$(ls src-tauri/target/${{ matrix.target }}/release/bundle/dmg/*.dmg | head -n 1)"
+          cp "$DMG_SRC" "release-out/JDK-Manager-${VERSION}-macos-${{ matrix.arch_label }}.dmg"
 
       - name: Upload DMG artifact
         uses: actions/upload-artifact@v4
         with:
           name: dmg-${{ matrix.arch_label }}
-          path: src-tauri/target/${{ matrix.target }}/release/bundle/dmg/*.dmg
+          path: release-out/*.dmg
 
   publish-release:
     if: startsWith(github.ref, 'refs/tags/v')
