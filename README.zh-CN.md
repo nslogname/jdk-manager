@@ -57,16 +57,24 @@ flowchart LR
 
 ## 安装与使用
 
-### 方式一：从 GitHub Releases 下载安装包
+### 方式一：通过 Homebrew Cask 一键安装（推荐）
 
-1. 前往 [**GitHub Releases**](https://github.com/nslogname/jdk-manager/releases/latest) 下载对应架构的 `.dmg`（Apple Silicon 选 `aarch64`，Intel 选 `x86_64`）。
+```bash
+brew install --cask --no-quarantine nslogname/tap/jdk-manager
+```
+
+后续升级只需执行 `brew upgrade --cask jdk-manager`。
+
+### 方式二：从 GitHub Releases 下载安装包
+
+1. 前往 [**GitHub Releases**](https://github.com/nslogname/jdk-manager/releases/latest) 下载对应架构的 `.dmg`（Apple Silicon 选 `aarch64`，Intel 选 `x64`）。
 2. 将 **JDK Manager.app** 拖入 `/Applications`。
 3. 首次打开后，在「设置」页一键安装 Shim，并将 `~/.jdkm/bin` 加入你的 Shell `PATH`：
    ```bash
    export PATH="$HOME/.jdkm/bin:$PATH"
    ```
 
-### 方式二：源码构建
+### 方式三：源码构建
 
 前置依赖：**Node.js 20+**、**pnpm**、**Rust (`cargo`)**。
 

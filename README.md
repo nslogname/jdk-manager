@@ -57,16 +57,24 @@ flowchart LR
 
 ## Installation
 
-### Option 1: Download from GitHub Releases
+### Option 1: Install via Homebrew Cask (Recommended)
 
-1. Download the `.dmg` matching your architecture (`aarch64` for Apple Silicon or `x86_64` for Intel) from [**GitHub Releases**](https://github.com/nslogname/jdk-manager/releases/latest).
+```bash
+brew install --cask --no-quarantine nslogname/tap/jdk-manager
+```
+
+Upgrade later with `brew upgrade --cask jdk-manager`.
+
+### Option 2: Download from GitHub Releases
+
+1. Download the `.dmg` matching your architecture (`aarch64` for Apple Silicon or `x64` for Intel) from [**GitHub Releases**](https://github.com/nslogname/jdk-manager/releases/latest).
 2. Drag **JDK Manager.app** into `/Applications`.
 3. On first launch, open **Settings** inside the app to install the shim and add `~/.jdkm/bin` to your shell `PATH`:
    ```bash
    export PATH="$HOME/.jdkm/bin:$PATH"
    ```
 
-### Option 2: Build from Source
+### Option 3: Build from Source
 
 Prerequisites: **Node.js 20+**, **pnpm**, and **Rust** (`cargo`).
 
