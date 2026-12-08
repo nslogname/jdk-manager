@@ -1,0 +1,9 @@
+{
+  "bundle": {
+    "targets": ["nsis"],
+    "resources": {
+      "target/release/jdkm-shim": null,
+      "target/release/jdkm-shim.exe": "jdkm-shim.exe"
+    }
+  }
+}
