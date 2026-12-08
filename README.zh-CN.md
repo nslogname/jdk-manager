@@ -5,6 +5,8 @@
 **轻量级桌面端 JDK 版本管理器，内置原生 Rust Shim — 基于 Tauri v2、Rust 与 React 构建。**
 
 [![macOS](https://img.shields.io/badge/macOS-Apple%20Silicon%20%26%20Intel-007AFF?style=flat-square&logo=apple)](https://github.com/nslogname/jdk-manager/releases)
+[![Windows](https://img.shields.io/badge/Windows-x64%20%26%20ARM64-0078D4?style=flat-square&logo=windows)](https://github.com/nslogname/jdk-manager/releases)
+[![Linux](https://img.shields.io/badge/Linux-x64%20%26%20ARM64-FCC624?style=flat-square&logo=linux&logoColor=black)](https://github.com/nslogname/jdk-manager/releases)
 [![Tauri v2](https://img.shields.io/badge/Tauri-v2-FFC131?style=flat-square&logo=tauri&logoColor=black)](https://v2.tauri.app)
 [![Rust](https://img.shields.io/badge/Rust-Shim%20%2B%20Core-000000?style=flat-square&logo=rust)](https://www.rust-lang.org)
 [![CI](https://github.com/nslogname/jdk-manager/actions/workflows/ci.yml/badge.svg)](https://github.com/nslogname/jdk-manager/actions/workflows/ci.yml)
@@ -57,7 +59,7 @@ flowchart LR
 
 ## 安装与使用
 
-### 方式一：通过 Homebrew Cask 一键安装（推荐）
+### 方式一：通过 Homebrew Cask 一键安装（macOS，推荐）
 
 ```bash
 brew install --cask --no-quarantine nslogname/tap/jdk-manager
@@ -67,16 +69,39 @@ brew install --cask --no-quarantine nslogname/tap/jdk-manager
 
 ### 方式二：从 GitHub Releases 下载安装包
 
-1. 前往 [**GitHub Releases**](https://github.com/nslogname/jdk-manager/releases/latest) 下载对应架构的 `.dmg`（Apple Silicon 选 `aarch64`，Intel 选 `x64`）。
-2. 将 **JDK Manager.app** 拖入 `/Applications`。
-3. 首次打开后，在「设置」页一键安装 Shim，并将 `~/.jdkm/bin` 加入你的 Shell `PATH`：
-   ```bash
-   export PATH="$HOME/.jdkm/bin:$PATH"
-   ```
+前往 [**GitHub Releases**](https://github.com/nslogname/jdk-manager/releases/latest) 下载对应平台的安装包：
+
+| 平台 | 文件 |
+|---|---|
+| macOS（Apple Silicon / Intel） | `JDK-Manager-<ver>-macos-aarch64.dmg` / `-macos-x64.dmg` |
+| Windows（x64 / ARM64） | `JDK-Manager-<ver>-windows-x64-setup.exe` / `-windows-arm64-setup.exe` |
+| Linux Debian / Ubuntu（x64 / ARM64） | `JDK-Manager-<ver>-linux-amd64.deb` / `-linux-arm64.deb` |
+| Linux 其他发行版（x64 / ARM64） | `JDK-Manager-<ver>-linux-x86_64.AppImage` / `-linux-aarch64.AppImage` |
+
+- **macOS**：打开 `.dmg`，将 **JDK Manager.app** 拖入 `/Applications`。
+- **Windows**：运行 setup `.exe`。安装包暂未代码签名，SmartScreen 可能拦截，点击「更多信息 → 仍要运行」即可。
+- **Linux**：`sudo apt install ./JDK-Manager-<ver>-linux-amd64.deb`，或给 `.AppImage` 加上可执行权限（`chmod +x`）后直接运行。
+
+然后在应用的「设置」页一键安装 Shim，并将 `~/.jdkm/bin` 加入 `PATH`：
+
+- **macOS / Linux**：添加到 Shell 配置文件（`~/.zshrc`、`~/.bashrc` 等）：
+  ```bash
+  export PATH="$HOME/.jdkm/bin:$PATH"
+  ```
+- **Windows**：在 PowerShell 中执行一次，然后重启终端：
+  ```powershell
+  [Environment]::SetEnvironmentVariable("Path", "$env:USERPROFILE\.jdkm\bin;" + [Environment]::GetEnvironmentVariable("Path", "User"), "User")
+  ```
+
+> **Linux 托盘：** GNOME 默认不显示托盘图标，需要安装 AppIndicator 扩展。若窗口已关闭到托盘，再次启动 JDK Manager 即可唤出窗口。
 
 ### 方式三：源码构建
 
-前置依赖：**Node.js 20+**、**pnpm**、**Rust (`cargo`)**。
+前置依赖：**Node.js 20+**、**pnpm**、**Rust (`cargo`)**。Debian / Ubuntu 还需安装 Tauri 系统依赖：
+
+```bash
+sudo apt install libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev
+```
 
 ```bash
 git clone https://github.com/nslogname/jdk-manager.git
