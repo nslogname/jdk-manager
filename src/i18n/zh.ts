@@ -15,6 +15,7 @@ export interface TranslationKeys {
     themeLight: string
     langZh: string
     langEn: string
+    newVersion: string
   }
   versionList: {
     sourceOpenjdk: string
@@ -100,6 +101,14 @@ export interface TranslationKeys {
     closeBehavior: string
     closeBehaviorQuit: string
     closeBehaviorTray: string
+    about: string
+    currentVersion: string
+    checkUpdate: string
+    checkingUpdate: string
+    upToDate: string
+    updateAvailable: string
+    download: string
+    checkFailed: string
   }
 }
 
@@ -122,6 +131,7 @@ const zh: TranslationKeys = {
     themeLight: '浅色',
     langZh: '中文',
     langEn: 'English',
+    newVersion: '新版本 v{{version}}',
   },
 
   // VersionList
@@ -217,6 +227,14 @@ const zh: TranslationKeys = {
     closeBehavior: '关闭行为',
     closeBehaviorQuit: '直接退出程序',
     closeBehaviorTray: '最小化到系统托盘',
+    about: '关于',
+    currentVersion: '当前版本 v{{version}}',
+    checkUpdate: '检查更新',
+    checkingUpdate: '检查中…',
+    upToDate: '已是最新版本',
+    updateAvailable: '发现新版本 v{{version}}',
+    download: '前往下载',
+    checkFailed: '检查更新失败：{{error}}',
   },
 } as const
 

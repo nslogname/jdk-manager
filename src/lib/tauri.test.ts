@@ -17,7 +17,7 @@ describe('tauri api', () => {
     vi.clearAllMocks()
   })
 
-  it('exports api object with all 22 methods', () => {
+  it('exports api object with all 25 methods', () => {
     expect(typeof api.listVersions).toBe('function')
     expect(typeof api.refreshVersions).toBe('function')
     expect(typeof api.listInstalled).toBe('function')
@@ -40,6 +40,9 @@ describe('tauri api', () => {
     expect(typeof api.getCloseBehavior).toBe('function')
     expect(typeof api.setCloseBehavior).toBe('function')
     expect(typeof api.syncTrayMenu).toBe('function')
+    expect(typeof api.getAppVersion).toBe('function')
+    expect(typeof api.checkUpdate).toBe('function')
+    expect(typeof api.openReleasePage).toBe('function')
   })
 
   it('exports event listeners as functions', () => {
@@ -47,8 +50,8 @@ describe('tauri api', () => {
     expect(typeof onInstallExtract).toBe('function')
   })
 
-  it('api has exactly 22 methods', () => {
-    expect(Object.keys(api)).toHaveLength(22)
+  it('api has exactly 25 methods', () => {
+    expect(Object.keys(api)).toHaveLength(25)
   })
 
   it('listVersions calls invoke with correct command and args', async () => {

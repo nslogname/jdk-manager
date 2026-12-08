@@ -13,6 +13,8 @@ const defaultProps = {
   onInstallShim: vi.fn(),
   onSetTheme: vi.fn(),
   onOpenSettings: vi.fn(),
+  newVersion: null,
+  onOpenRelease: vi.fn(),
 }
 
 describe('StatusBar', () => {
@@ -48,6 +50,19 @@ describe('StatusBar', () => {
     render(<StatusBar {...defaultProps} shimInPath={false} onInstallShim={onInstallShim} />)
     await user.click(screen.getByRole('button', { name: '自动添加' }))
     expect(onInstallShim).toHaveBeenCalledOnce()
+  })
+
+  it('shows a new-version badge that opens the release page', async () => {
+    const onOpenRelease = vi.fn()
+    const user = userEvent.setup()
+    render(<StatusBar {...defaultProps} newVersion="0.3.0" onOpenRelease={onOpenRelease} />)
+    await user.click(screen.getByRole('button', { name: '新版本 v0.3.0' }))
+    expect(onOpenRelease).toHaveBeenCalledOnce()
+  })
+
+  it('hides the new-version badge when up to date', () => {
+    render(<StatusBar {...defaultProps} />)
+    expect(screen.queryByText(/新版本/)).not.toBeInTheDocument()
   })
 
   it('calls onSetTheme when a theme option is selected', async () => {

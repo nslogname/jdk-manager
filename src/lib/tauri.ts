@@ -1,5 +1,6 @@
 import { invoke } from '@tauri-apps/api/core'
 import { listen } from '@tauri-apps/api/event'
+import { getVersion } from '@tauri-apps/api/app'
 
 export type JdkSource = 'openjdk' | 'corretto' | 'zulu' | 'liberica' | 'semeru' | 'microsoft'
 
@@ -36,6 +37,12 @@ export interface ProjectEntry {
   jdkVersion: string | null
   jdkSource: string | null
 }
+export interface UpdateInfo {
+  currentVersion: string
+  latestVersion: string
+  hasUpdate: boolean
+}
+
 export interface DownloadProgress {
   version: string
   downloaded: number
@@ -65,6 +72,9 @@ export const api = {
   getCloseBehavior: () => invoke<string>('get_close_behavior'),
   setCloseBehavior: (behavior: 'quit' | 'tray') => invoke<void>('set_close_behavior', { behavior }),
   syncTrayMenu: () => invoke<void>('sync_tray_menu'),
+  getAppVersion: () => getVersion(),
+  checkUpdate: () => invoke<UpdateInfo>('check_update'),
+  openReleasePage: () => invoke<void>('open_release_page'),
 }
 
 export function onDownloadProgress(cb: (progress: DownloadProgress) => void): Promise<() => void> {
