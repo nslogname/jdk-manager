@@ -44,6 +44,21 @@ Instead of fragile shell hooks or manually editing `JAVA_HOME` in `.zshrc`, JDK 
 
 ---
 
+## Screenshots
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/en/versions.png" alt="Browse and install JDK versions" /><br/><sub>Browse &amp; install JDKs by distribution</sub></td>
+    <td align="center"><img src="docs/screenshots/en/installed.png" alt="Installed JDKs with the global version marked" /><br/><sub>Installed JDKs and the global default</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/en/projects.png" alt="Per-project JDK binding via .jdkrc" /><br/><sub>Per-project JDK binding (<code>.jdkrc</code>)</sub></td>
+    <td align="center"><img src="docs/screenshots/en/settings.png" alt="Settings panel" /><br/><sub>Shim status, install directory &amp; close behavior</sub></td>
+  </tr>
+</table>
+
+---
+
 ## Architecture
 
 ```mermaid
