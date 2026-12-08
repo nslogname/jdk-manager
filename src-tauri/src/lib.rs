@@ -43,6 +43,12 @@ pub mod types;
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        // Must be registered first. A second launch focuses the existing window
+        // instead — the only way back when the window is hidden to a tray that
+        // the desktop doesn't show (e.g. GNOME without an AppIndicator extension).
+        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+            show_main_window(app);
+        }))
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
             cmd::jdk::sync_ide_links();
@@ -108,14 +114,7 @@ fn setup_tray(app: &mut tauri::App) -> anyhow::Result<()> {
             let id = event.id.as_ref();
             match id {
                 "quit" => app.exit(0),
-                "show" => {
-                    if let Some(win) = app.get_webview_window("main") {
-                        #[cfg(target_os = "macos")]
-                        macos_set_dock_visible(true);
-                        let _ = win.show();
-                        let _ = win.set_focus();
-                    }
-                }
+                "show" => show_main_window(app),
                 // sg-{version} — set global JDK
                 _ if id.starts_with("sg-") => {
                     let version = id["sg-".len()..].to_string();
@@ -169,6 +168,17 @@ fn setup_tray(app: &mut tauri::App) -> anyhow::Result<()> {
         .build(app)?;
 
     Ok(())
+}
+
+/// Show, unminimize and focus the main window (restoring the Dock icon on macOS).
+fn show_main_window(app: &tauri::AppHandle) {
+    if let Some(win) = app.get_webview_window("main") {
+        #[cfg(target_os = "macos")]
+        macos_set_dock_visible(true);
+        let _ = win.show();
+        let _ = win.unminimize();
+        let _ = win.set_focus();
+    }
 }
 
 /// Strip build-number suffix for display (e.g. "8.0.472+8" → "8.0.472").
