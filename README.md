@@ -97,9 +97,9 @@ Download the package for your platform from [**GitHub Releases**](https://github
 - **Windows**: run the setup `.exe`. The installer is not code-signed yet, so SmartScreen may warn — choose *More info → Run anyway*.
 - **Linux**: `sudo apt install ./JDK-Manager-<ver>-linux-amd64.deb`, or `chmod +x` the `.AppImage` and run it.
 
-Then open **Settings** inside the app to install the shim, and put `~/.jdkm/bin` on your `PATH`:
+Then click **Install shim** in the app. It also puts `~/.jdkm/bin` on your `PATH` automatically (Windows: user `Path`; zsh: `~/.zshrc`; bash: `~/.bash_profile` on macOS, `~/.bashrc` on Linux) — open a new terminal afterwards. For other shells, or if that fails, set it up manually:
 
-- **macOS / Linux** — add to your shell profile (`~/.zshrc`, `~/.bashrc`, …):
+- **macOS / Linux** — add to your shell profile:
   ```bash
   export PATH="$HOME/.jdkm/bin:$PATH"
   ```
@@ -108,6 +108,8 @@ Then open **Settings** inside the app to install the shim, and put `~/.jdkm/bin`
   [Environment]::SetEnvironmentVariable("Path", "$env:USERPROFILE\.jdkm\bin;" + [Environment]::GetEnvironmentVariable("Path", "User"), "User")
   ```
 
+> **Windows tray:** left-click the tray icon to open the window, right-click for the menu. Windows 11 may hide new tray icons under the `^` overflow — drag it onto the taskbar to keep it visible.
+>
 > **Linux tray:** GNOME hides tray icons unless an AppIndicator extension is installed. If the window was closed to the tray, launching JDK Manager again brings it back.
 
 ### Option 3: Build from Source
