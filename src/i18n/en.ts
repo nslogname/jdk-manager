@@ -91,7 +91,7 @@ const en: TranslationKeys = {
     installShim: 'Install shim',
     reinstallShim: 'Reinstall shim',
     installing: 'Installing…',
-    addToProfile: 'Add to your shell profile:',
+    addToProfile: 'Add to your shell profile (Windows: run once in PowerShell, then restart the terminal):',
     installedJdks: 'Installed JDKs ({{count}})',
     noJdks: 'No JDKs installed yet.',
     remove: 'Remove',

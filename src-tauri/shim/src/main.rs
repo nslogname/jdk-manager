@@ -36,11 +36,14 @@ fn find_bin(base: &Path, cmd: &str) -> Option<PathBuf> {
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
-    // argv[0] is the shim path; get the filename to know which command to proxy
-    let cmd_name = Path::new(&args[0])
-        .file_name()
+    // argv[0] is the shim path; its stem ("java" / "java.exe" → "java") selects the
+    // command to proxy, then the platform suffix (".exe" on Windows) is re-applied.
+    let stem = Path::new(&args[0])
+        .file_stem()
         .and_then(|n| n.to_str())
         .unwrap_or("java");
+    let cmd_name = format!("{stem}{}", std::env::consts::EXE_SUFFIX);
+    let cmd_name = cmd_name.as_str();
 
     let jdkm_dir = jdkm_home();
     let (version, source) = resolve_version_source(&jdkm_dir);
@@ -145,10 +148,12 @@ fn exec_replace(bin: &Path, args: &[String]) -> std::io::Error {
     cmd.exec()
 }
 
+/// No exec() on Windows: run the real binary as a child and forward its exit code.
+/// Only returns if the child could not be started.
 #[cfg(not(unix))]
 fn exec_replace(bin: &Path, args: &[String]) -> std::io::Error {
-    std::io::Error::new(
-        std::io::ErrorKind::Unsupported,
-        "exec not supported on this platform",
-    )
+    match std::process::Command::new(bin).args(args).status() {
+        Ok(status) => std::process::exit(status.code().unwrap_or(1)),
+        Err(e) => e,
+    }
 }
