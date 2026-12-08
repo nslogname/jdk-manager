@@ -44,6 +44,21 @@
 
 ---
 
+## 界面预览
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/zh/versions.png" alt="按发行版浏览并安装 JDK" /><br/><sub>按发行版浏览、安装 JDK</sub></td>
+    <td align="center"><img src="docs/screenshots/zh/installed.png" alt="已安装版本与全局默认版本" /><br/><sub>已安装版本与全局默认版本</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/zh/projects.png" alt="项目级 JDK 绑定" /><br/><sub>项目级 JDK 绑定（<code>.jdkrc</code>）</sub></td>
+    <td align="center"><img src="docs/screenshots/zh/settings.png" alt="设置面板" /><br/><sub>Shim 状态、安装目录与关闭行为</sub></td>
+  </tr>
+</table>
+
+---
+
 ## 工作原理
 
 ```mermaid
