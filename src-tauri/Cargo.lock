@@ -1836,6 +1836,8 @@ name = "jdkm-shim"
 version = "0.1.0"
 dependencies = [
  "dirs-next",
+ "serde_json",
+ "tempfile",
 ]
 
 [[package]]

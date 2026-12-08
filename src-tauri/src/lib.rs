@@ -92,8 +92,13 @@ fn setup_tray(app: &mut tauri::App) -> anyhow::Result<()> {
 
     // Monochrome template icon for macOS menu bar (black J on transparent bg).
     // icon_as_template(true) tells macOS to auto-tint for dark / light menu bar.
-    let tray_icon = tauri::image::Image::from_bytes(include_bytes!("../icons/tray-icon.png"))
-        .expect("tray icon not found");
+    // Windows / Linux have no template tinting, so a black icon would vanish on
+    // dark panels — use the colored app icon there.
+    #[cfg(target_os = "macos")]
+    let tray_bytes: &[u8] = include_bytes!("../icons/tray-icon.png");
+    #[cfg(not(target_os = "macos"))]
+    let tray_bytes: &[u8] = include_bytes!("../icons/32x32.png");
+    let tray_icon = tauri::image::Image::from_bytes(tray_bytes).expect("tray icon not found");
 
     TrayIconBuilder::with_id("main-tray")
         .icon(tray_icon)

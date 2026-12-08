@@ -97,7 +97,7 @@ fn parse_jdkrc(content: &str) -> (String, Option<String>) {
 /// When source is specified, scans meta.json files to find the correct match.
 /// Falls back to version-only path for backward compatibility.
 fn resolve_store_path(jdkm_dir: &Path, version: &str, source: Option<&str>) -> PathBuf {
-    let store = jdkm_dir.join("store");
+    let store = store_dir(jdkm_dir);
     if let Some(src) = source {
         if let Ok(entries) = std::fs::read_dir(&store) {
             for entry in entries.flatten() {
@@ -110,6 +110,15 @@ fn resolve_store_path(jdkm_dir: &Path, version: &str, source: Option<&str>) -> P
     }
     // Fallback: version-only path (legacy .jdkrc or no source match found)
     store.join(version)
+}
+
+/// JDK store root: `install_dir` from ~/.jdkm/config.json if set, else ~/.jdkm/store.
+fn store_dir(jdkm_dir: &Path) -> PathBuf {
+    std::fs::read_to_string(jdkm_dir.join("config.json"))
+        .ok()
+        .and_then(|c| serde_json::from_str::<serde_json::Value>(&c).ok())
+        .and_then(|v| v.get("install_dir")?.as_str().map(PathBuf::from))
+        .unwrap_or_else(|| jdkm_dir.join("store"))
 }
 
 /// Check if meta.json at `path` matches the given version and source.
@@ -155,5 +164,26 @@ fn exec_replace(bin: &Path, args: &[String]) -> std::io::Error {
     match std::process::Command::new(bin).args(args).status() {
         Ok(status) => std::process::exit(status.code().unwrap_or(1)),
         Err(e) => e,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use tempfile::TempDir;
+
+    #[test]
+    fn store_dir_defaults_to_jdkm_store() {
+        let dir = TempDir::new().unwrap();
+        assert_eq!(store_dir(dir.path()), dir.path().join("store"));
+    }
+
+    #[test]
+    fn store_dir_uses_install_dir_from_config() {
+        let dir = TempDir::new().unwrap();
+        let custom = dir.path().join("custom store");
+        let config = serde_json::json!({ "theme": "dark", "install_dir": custom });
+        std::fs::write(dir.path().join("config.json"), config.to_string()).unwrap();
+        assert_eq!(store_dir(dir.path()), custom);
     }
 }

@@ -2,8 +2,7 @@
   display: flex;
   align-items: center;
   gap: 16px;
-  /* left padding clears macOS traffic lights (~72px); right stays 16px */
-  padding: 0 16px 0 80px;
+  padding: 0 16px;
   background: var(--color-surface);
   border-bottom: 1px solid var(--color-border);
   height: 38px;
@@ -11,6 +10,11 @@
   user-select: none;
   -webkit-user-select: none;
   -webkit-app-region: drag;
+}
+
+/* macOS overlay title bar: clear the traffic lights (~72px) */
+:root[data-platform="macos"] .status-bar {
+  padding-left: 80px;
 }
 
 /* interactive children must opt out of drag so clicks still work */
