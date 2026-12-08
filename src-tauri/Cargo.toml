@@ -3,7 +3,7 @@ members = [".", "shim"]
 
 [package]
 name = "jdk-manager"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 
 [lib]
@@ -28,9 +28,13 @@ futures-util = "0.3"
 sha2 = "0.10"
 hex = "0.4"
 anyhow = "1"
+zip = { version = "9.9.0", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 objc = "0.2"
+
+[target.'cfg(any(target_os = "macos", windows, target_os = "linux"))'.dependencies]
+tauri-plugin-single-instance = "2.5.5"
 
 [dev-dependencies]
 tempfile = "3"

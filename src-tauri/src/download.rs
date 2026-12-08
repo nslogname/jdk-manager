@@ -37,7 +37,7 @@ pub async fn download_and_extract(
     let tmp_path = dest_dir
         .parent()
         .unwrap_or(dest_dir)
-        .join(format!("{version}.tmp.tar.gz"));
+        .join(format!("{version}.download.tmp"));
     if let Some(parent) = tmp_path.parent() {
         std::fs::create_dir_all(parent)?;
     }
@@ -73,8 +73,32 @@ pub async fn download_and_extract(
 
     let _ = app.emit("install-extract", ExtractStart { version: version.to_string() });
 
+    extract_archive(&tmp_path, dest_dir)?;
+    std::fs::remove_file(&tmp_path)?;
+    Ok(())
+}
+
+/// Local file header signature of a zip archive.
+const ZIP_MAGIC: &[u8] = b"PK\x03\x04";
+
+/// Extract a JDK archive into `dest_dir`, stripping the top-level directory.
+/// Windows packages are .zip, macOS / Linux are .tar.gz — detected by magic bytes.
+pub fn extract_archive(archive_path: &Path, dest_dir: &Path) -> Result<()> {
+    use std::io::Read;
+    let mut magic = [0u8; 4];
+    let is_zip = std::fs::File::open(archive_path)?.read_exact(&mut magic).is_ok()
+        && magic == ZIP_MAGIC;
     std::fs::create_dir_all(dest_dir)?;
-    let tar_gz = std::fs::File::open(&tmp_path)?;
+    if is_zip {
+        extract_zip(archive_path, dest_dir)
+    } else {
+        extract_tar_gz(archive_path, dest_dir)
+    }
+}
+
+/// Extract a .tar.gz, stripping the top-level directory.
+fn extract_tar_gz(archive_path: &Path, dest_dir: &Path) -> Result<()> {
+    let tar_gz = std::fs::File::open(archive_path)?;
     let tar = flate2::read::GzDecoder::new(tar_gz);
     let mut archive = tar::Archive::new(tar);
     archive.set_overwrite(true);
@@ -91,7 +115,43 @@ pub async fn download_and_extract(
         }
         entry.unpack(dest_dir.join(&stripped))?;
     }
-    std::fs::remove_file(&tmp_path)?;
+    Ok(())
+}
+
+/// Extract a .zip, stripping the top-level directory.
+/// `enclosed_name()` rejects absolute paths and `..` escapes.
+fn extract_zip(archive_path: &Path, dest_dir: &Path) -> Result<()> {
+    let mut archive = zip::ZipArchive::new(std::fs::File::open(archive_path)?)?;
+    for i in 0..archive.len() {
+        let mut file = archive.by_index(i)?;
+        let Some(entry_path) = file.enclosed_name() else {
+            continue;
+        };
+        let stripped = entry_path
+            .components()
+            .skip(1)
+            .collect::<std::path::PathBuf>();
+        if stripped.as_os_str().is_empty() {
+            continue;
+        }
+        let out_path = dest_dir.join(&stripped);
+        if file.is_dir() {
+            std::fs::create_dir_all(&out_path)?;
+            continue;
+        }
+        if let Some(parent) = out_path.parent() {
+            std::fs::create_dir_all(parent)?;
+        }
+        let mut out = std::fs::File::create(&out_path)?;
+        std::io::copy(&mut file, &mut out)?;
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            if let Some(mode) = file.unix_mode() {
+                std::fs::set_permissions(&out_path, std::fs::Permissions::from_mode(mode & 0o777))?;
+            }
+        }
+    }
     Ok(())
 }
 
@@ -199,4 +259,52 @@ async fn download_single(
         );
     }
     Ok(data)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::Write;
+    use tempfile::TempDir;
+    use zip::write::SimpleFileOptions;
+
+    fn write_zip(path: &Path, entries: &[(&str, &[u8])]) {
+        let mut zw = zip::ZipWriter::new(std::fs::File::create(path).unwrap());
+        let opts = SimpleFileOptions::default().unix_permissions(0o755);
+        for (name, data) in entries {
+            zw.start_file(*name, opts).unwrap();
+            zw.write_all(data).unwrap();
+        }
+        zw.finish().unwrap();
+    }
+
+    #[test]
+    fn extract_zip_strips_top_level_dir() {
+        let dir = TempDir::new().unwrap();
+        let archive = dir.path().join("jdk.zip");
+        write_zip(&archive, &[("jdk-21/bin/java.exe", b"bin"), ("jdk-21/release", b"r")]);
+        assert!(std::fs::read(&archive).unwrap().starts_with(ZIP_MAGIC));
+        let dest = dir.path().join("out");
+        extract_zip(&archive, &dest).unwrap();
+        assert_eq!(std::fs::read(dest.join("bin/java.exe")).unwrap(), b"bin");
+        assert!(dest.join("release").exists());
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let mode = std::fs::metadata(dest.join("bin/java.exe")).unwrap().permissions().mode();
+            assert_eq!(mode & 0o777, 0o755);
+        }
+    }
+
+    #[test]
+    fn extract_zip_skips_path_traversal() {
+        let dir = TempDir::new().unwrap();
+        let archive = dir.path().join("evil.zip");
+        write_zip(&archive, &[("jdk/../../escaped", b"x"), ("jdk/ok", b"y")]);
+        let dest = dir.path().join("a").join("out");
+        extract_zip(&archive, &dest).unwrap();
+        assert!(dest.join("ok").exists());
+        assert!(!dir.path().join("escaped").exists());
+        assert!(!dir.path().join("a").join("escaped").exists());
+    }
 }

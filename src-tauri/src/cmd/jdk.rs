@@ -244,16 +244,17 @@ pub async fn get_path_export_line() -> String {
 pub async fn install_shim_files(app: AppHandle) -> Result<(), String> {
     let dir = jdkm_dir();
     // Try resource_dir (bundled app) first, fall back to same dir as executable (dev mode).
+    let shim_name = format!("jdkm-shim{}", std::env::consts::EXE_SUFFIX);
     let shim_src = app
         .path()
         .resource_dir()
         .ok()
-        .map(|d| d.join("jdkm-shim"))
+        .map(|d| d.join(&shim_name))
         .filter(|p| p.exists())
         .or_else(|| {
             std::env::current_exe()
                 .ok()
-                .and_then(|e| e.parent().map(|d| d.join("jdkm-shim")))
+                .and_then(|e| e.parent().map(|d| d.join(&shim_name)))
         })
         .ok_or_else(|| "jdkm-shim binary not found".to_string())?;
     shim::install_shim(&dir, &shim_src).map_err(|e| e.to_string())

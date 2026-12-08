@@ -5,6 +5,8 @@
 **A lightweight desktop JDK version manager with a native Rust shim — built with Tauri v2, Rust, and React.**
 
 [![macOS](https://img.shields.io/badge/macOS-Apple%20Silicon%20%26%20Intel-007AFF?style=flat-square&logo=apple)](https://github.com/nslogname/jdk-manager/releases)
+[![Windows](https://img.shields.io/badge/Windows-x64%20%26%20ARM64-0078D4?style=flat-square&logo=windows)](https://github.com/nslogname/jdk-manager/releases)
+[![Linux](https://img.shields.io/badge/Linux-x64%20%26%20ARM64-FCC624?style=flat-square&logo=linux&logoColor=black)](https://github.com/nslogname/jdk-manager/releases)
 [![Tauri v2](https://img.shields.io/badge/Tauri-v2-FFC131?style=flat-square&logo=tauri&logoColor=black)](https://v2.tauri.app)
 [![Rust](https://img.shields.io/badge/Rust-Shim%20%2B%20Core-000000?style=flat-square&logo=rust)](https://www.rust-lang.org)
 [![CI](https://github.com/nslogname/jdk-manager/actions/workflows/ci.yml/badge.svg)](https://github.com/nslogname/jdk-manager/actions/workflows/ci.yml)
@@ -57,7 +59,7 @@ flowchart LR
 
 ## Installation
 
-### Option 1: Install via Homebrew Cask (Recommended)
+### Option 1: Install via Homebrew Cask (macOS, Recommended)
 
 ```bash
 brew install --cask --no-quarantine nslogname/tap/jdk-manager
@@ -67,16 +69,39 @@ Upgrade later with `brew upgrade --cask jdk-manager`.
 
 ### Option 2: Download from GitHub Releases
 
-1. Download the `.dmg` matching your architecture (`aarch64` for Apple Silicon or `x64` for Intel) from [**GitHub Releases**](https://github.com/nslogname/jdk-manager/releases/latest).
-2. Drag **JDK Manager.app** into `/Applications`.
-3. On first launch, open **Settings** inside the app to install the shim and add `~/.jdkm/bin` to your shell `PATH`:
-   ```bash
-   export PATH="$HOME/.jdkm/bin:$PATH"
-   ```
+Download the package for your platform from [**GitHub Releases**](https://github.com/nslogname/jdk-manager/releases/latest):
+
+| Platform | File |
+|---|---|
+| macOS (Apple Silicon / Intel) | `JDK-Manager-<ver>-macos-aarch64.dmg` / `-macos-x64.dmg` |
+| Windows (x64 / ARM64) | `JDK-Manager-<ver>-windows-x64-setup.exe` / `-windows-arm64-setup.exe` |
+| Linux Debian / Ubuntu (x64 / ARM64) | `JDK-Manager-<ver>-linux-amd64.deb` / `-linux-arm64.deb` |
+| Linux other distros (x64 / ARM64) | `JDK-Manager-<ver>-linux-x86_64.AppImage` / `-linux-aarch64.AppImage` |
+
+- **macOS**: open the `.dmg` and drag **JDK Manager.app** into `/Applications`.
+- **Windows**: run the setup `.exe`. The installer is not code-signed yet, so SmartScreen may warn — choose *More info → Run anyway*.
+- **Linux**: `sudo apt install ./JDK-Manager-<ver>-linux-amd64.deb`, or `chmod +x` the `.AppImage` and run it.
+
+Then open **Settings** inside the app to install the shim, and put `~/.jdkm/bin` on your `PATH`:
+
+- **macOS / Linux** — add to your shell profile (`~/.zshrc`, `~/.bashrc`, …):
+  ```bash
+  export PATH="$HOME/.jdkm/bin:$PATH"
+  ```
+- **Windows** — run once in PowerShell, then restart your terminal:
+  ```powershell
+  [Environment]::SetEnvironmentVariable("Path", "$env:USERPROFILE\.jdkm\bin;" + [Environment]::GetEnvironmentVariable("Path", "User"), "User")
+  ```
+
+> **Linux tray:** GNOME hides tray icons unless an AppIndicator extension is installed. If the window was closed to the tray, launching JDK Manager again brings it back.
 
 ### Option 3: Build from Source
 
-Prerequisites: **Node.js 20+**, **pnpm**, and **Rust** (`cargo`).
+Prerequisites: **Node.js 20+**, **pnpm**, and **Rust** (`cargo`). On Debian / Ubuntu also install the Tauri system libraries:
+
+```bash
+sudo apt install libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev
+```
 
 ```bash
 git clone https://github.com/nslogname/jdk-manager.git
@@ -90,7 +115,7 @@ cargo build --release --manifest-path src-tauri/Cargo.toml -p jdkm-shim
 # Run in development mode
 pnpm tauri-dev
 
-# Build production macOS DMG (Apple Silicon & Intel scripts available)
+# Build the installer for the current platform
 pnpm tauri-build
 ```
 

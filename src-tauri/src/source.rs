@@ -54,12 +54,12 @@ pub async fn fetch_versions(source: &JdkSource) -> Result<Vec<JdkVersion>> {
     let url = format!(
         "https://api.foojay.io/disco/v3.0/packages\
         ?distribution={distribution}\
-        &operating_system=macos\
         &architecture={arch}\
         &package_type=jdk\
-        &archive_type=tar.gz\
         &release_status=ga\
-        &directly_downloadable=true",
+        &directly_downloadable=true\
+        &{}",
+        platform_query(),
     );
 
     let resp: FoojayResponse = client.get(&url).send().await?.json().await?;
@@ -103,6 +103,17 @@ pub async fn fetch_versions(source: &JdkSource) -> Result<Vec<JdkVersion>> {
     let results: Vec<Option<JdkVersion>> = join_all(futures).await;
     let versions = results.into_iter().flatten().collect();
     Ok(versions)
+}
+
+/// Foojay OS / archive filters for the current platform.
+fn platform_query() -> &'static str {
+    if cfg!(target_os = "windows") {
+        "operating_system=windows&archive_type=zip"
+    } else if cfg!(target_os = "linux") {
+        "operating_system=linux&archive_type=tar.gz&lib_c_type=glibc"
+    } else {
+        "operating_system=macos&archive_type=tar.gz"
+    }
 }
 
 fn detect_arch() -> &'static str {

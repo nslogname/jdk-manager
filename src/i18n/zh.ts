@@ -193,7 +193,7 @@ const zh: TranslationKeys = {
     installShim: '安装 Shim',
     reinstallShim: '重新安装 Shim',
     installing: '安装中…',
-    addToProfile: '添加到 Shell 配置文件：',
+    addToProfile: '添加到 Shell 配置文件（Windows：在 PowerShell 中执行一次，并重启终端）：',
     installedJdks: '已安装的 JDK（{{count}}）',
     noJdks: '暂未安装任何 JDK。',
     remove: '移除',
