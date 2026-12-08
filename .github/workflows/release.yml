@@ -73,7 +73,15 @@ jobs:
           path: release-out/*.dmg
 
   build-windows:
-    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-latest
+            arch_label: x64
+          - runner: windows-11-arm
+            arch_label: arm64
+    runs-on: ${{ matrix.runner }}
     defaults:
       run:
         shell: bash
@@ -112,16 +120,26 @@ jobs:
           fi
           mkdir -p release-out
           EXE_SRC="$(ls src-tauri/target/release/bundle/nsis/*.exe | head -n 1)"
-          cp "$EXE_SRC" "release-out/JDK-Manager-${VERSION}-windows-x64-setup.exe"
+          cp "$EXE_SRC" "release-out/JDK-Manager-${VERSION}-windows-${{ matrix.arch_label }}-setup.exe"
 
       - name: Upload installer artifact
         uses: actions/upload-artifact@v4
         with:
-          name: windows-x64
+          name: windows-${{ matrix.arch_label }}
           path: release-out/*
 
   build-linux:
-    runs-on: ubuntu-22.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-22.04
+            deb_arch: amd64
+            appimage_arch: x86_64
+          - runner: ubuntu-22.04-arm
+            deb_arch: arm64
+            appimage_arch: aarch64
+    runs-on: ${{ matrix.runner }}
 
     steps:
       - name: Checkout
@@ -163,13 +181,13 @@ jobs:
           fi
           mkdir -p release-out
           BUNDLE=src-tauri/target/release/bundle
-          cp "$(ls $BUNDLE/deb/*.deb | head -n 1)" "release-out/JDK-Manager-${VERSION}-linux-amd64.deb"
-          cp "$(ls $BUNDLE/appimage/*.AppImage | head -n 1)" "release-out/JDK-Manager-${VERSION}-linux-x86_64.AppImage"
+          cp "$(ls $BUNDLE/deb/*.deb | head -n 1)" "release-out/JDK-Manager-${VERSION}-linux-${{ matrix.deb_arch }}.deb"
+          cp "$(ls $BUNDLE/appimage/*.AppImage | head -n 1)" "release-out/JDK-Manager-${VERSION}-linux-${{ matrix.appimage_arch }}.AppImage"
 
       - name: Upload package artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: linux-x64
+          name: linux-${{ matrix.deb_arch }}
           path: release-out/*
 
   publish-release:
