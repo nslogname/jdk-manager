@@ -106,9 +106,27 @@ fn setup_tray(app: &mut tauri::App) -> anyhow::Result<()> {
     let tray_bytes: &[u8] = include_bytes!("../icons/32x32.png");
     let tray_icon = tauri::image::Image::from_bytes(tray_bytes).expect("tray icon not found");
 
-    TrayIconBuilder::with_id("main-tray")
+    let builder = TrayIconBuilder::with_id("main-tray")
         .icon(tray_icon)
         .icon_as_template(true)
+        .tooltip("JDK Manager");
+    // Windows convention: left click opens the window, right click shows the menu.
+    // (Linux emits no click events; macOS keeps the menu on click like other menu bar apps.)
+    #[cfg(windows)]
+    let builder = builder
+        .show_menu_on_left_click(false)
+        .on_tray_icon_event(|tray, event| {
+            use tauri::tray::{MouseButton, MouseButtonState, TrayIconEvent};
+            if let TrayIconEvent::Click {
+                button: MouseButton::Left,
+                button_state: MouseButtonState::Up,
+                ..
+            } = event
+            {
+                show_main_window(tray.app_handle());
+            }
+        });
+    builder
         .menu(&menu)
         .on_menu_event(|app, event| {
             let id = event.id.as_ref();
