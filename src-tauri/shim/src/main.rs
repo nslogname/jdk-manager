@@ -161,11 +161,44 @@ fn exec_replace(bin: &Path, args: &[String]) -> std::io::Error {
 /// Only returns if the child could not be started.
 #[cfg(not(unix))]
 fn exec_replace(bin: &Path, args: &[String]) -> std::io::Error {
+    ignore_console_ctrl_c();
     match std::process::Command::new(bin).args(args).status() {
         Ok(status) => std::process::exit(status.code().unwrap_or(1)),
         Err(e) => e,
     }
 }
+
+/// Ctrl+C / Ctrl+Break reach every process on the console. Swallow them in the shim
+/// so it keeps waiting while the JVM handles the signal (shutdown hooks etc.) and
+/// exits; the shell then gets java's real exit code. Handler routines are not
+/// inherited, so the child still receives the signal normally.
+#[cfg(windows)]
+fn ignore_console_ctrl_c() {
+    const CTRL_C_EVENT: u32 = 0;
+    const CTRL_BREAK_EVENT: u32 = 1;
+
+    #[link(name = "kernel32")]
+    extern "system" {
+        fn SetConsoleCtrlHandler(
+            handler: Option<unsafe extern "system" fn(u32) -> i32>,
+            add: i32,
+        ) -> i32;
+    }
+
+    unsafe extern "system" fn handler(ctrl_type: u32) -> i32 {
+        // TRUE = handled (ignored); FALSE = fall through to the default (close / logoff).
+        i32::from(ctrl_type == CTRL_C_EVENT || ctrl_type == CTRL_BREAK_EVENT)
+    }
+
+    // SAFETY: `handler` is a valid `extern "system"` fn with the HandlerRoutine
+    // signature and lives for the whole process; SetConsoleCtrlHandler only stores it.
+    unsafe {
+        SetConsoleCtrlHandler(Some(handler), 1);
+    }
+}
+
+#[cfg(all(not(unix), not(windows)))]
+fn ignore_console_ctrl_c() {}
 
 #[cfg(test)]
 mod tests {
