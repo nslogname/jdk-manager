@@ -68,25 +68,33 @@ pub async fn download_and_extract(
         }
     }
 
-    // Windows packages are .zip, macOS / Linux are .tar.gz — detect by magic bytes.
-    let is_zip = data.starts_with(ZIP_MAGIC);
     std::fs::write(&tmp_path, &data)?;
     drop(data); // free memory before extraction
 
     let _ = app.emit("install-extract", ExtractStart { version: version.to_string() });
 
-    std::fs::create_dir_all(dest_dir)?;
-    if is_zip {
-        extract_zip(&tmp_path, dest_dir)?;
-    } else {
-        extract_tar_gz(&tmp_path, dest_dir)?;
-    }
+    extract_archive(&tmp_path, dest_dir)?;
     std::fs::remove_file(&tmp_path)?;
     Ok(())
 }
 
 /// Local file header signature of a zip archive.
 const ZIP_MAGIC: &[u8] = b"PK\x03\x04";
+
+/// Extract a JDK archive into `dest_dir`, stripping the top-level directory.
+/// Windows packages are .zip, macOS / Linux are .tar.gz — detected by magic bytes.
+pub fn extract_archive(archive_path: &Path, dest_dir: &Path) -> Result<()> {
+    use std::io::Read;
+    let mut magic = [0u8; 4];
+    let is_zip = std::fs::File::open(archive_path)?.read_exact(&mut magic).is_ok()
+        && magic == ZIP_MAGIC;
+    std::fs::create_dir_all(dest_dir)?;
+    if is_zip {
+        extract_zip(archive_path, dest_dir)
+    } else {
+        extract_tar_gz(archive_path, dest_dir)
+    }
+}
 
 /// Extract a .tar.gz, stripping the top-level directory.
 fn extract_tar_gz(archive_path: &Path, dest_dir: &Path) -> Result<()> {

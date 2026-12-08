@@ -62,7 +62,12 @@ fn main() {
     std::process::exit(1);
 }
 
+/// Data directory: ~/.jdkm, or `JDKM_HOME` if set (lets end-to-end tests run
+/// against an isolated directory instead of the user's real one).
 fn jdkm_home() -> PathBuf {
+    if let Some(dir) = std::env::var_os("JDKM_HOME") {
+        return PathBuf::from(dir);
+    }
     dirs_next::home_dir()
         .expect("cannot find home directory")
         .join(".jdkm")

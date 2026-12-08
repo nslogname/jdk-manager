@@ -77,3 +77,78 @@ jobs:
 
       - name: Run Clippy
         run: cargo clippy --manifest-path src-tauri/Cargo.toml --workspace --all-targets
+
+  # Real install flow + app launch on each OS (see src-tauri/tests/e2e.rs).
+  e2e:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, ubuntu-22.04, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install Linux system dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev \
+            librsvg2-dev libxdo-dev libssl-dev xvfb dbus
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 10
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: pnpm
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Rust cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build jdkm-shim
+        run: cargo build --release --manifest-path src-tauri/Cargo.toml -p jdkm-shim
+
+      - name: "E2E: install JDK and run java through the shim"
+        run: cargo test --manifest-path src-tauri/Cargo.toml --test e2e -- --ignored --nocapture
+
+      - name: Build app (release, no installer)
+        run: pnpm tauri build --no-bundle
+
+      - name: "Smoke: app starts and stays up"
+        env:
+          # No GPU on CI; keep WebKitGTK on the software path under Xvfb.
+          WEBKIT_DISABLE_DMABUF_RENDERER: "1"
+        run: |
+          APP=src-tauri/target/release/jdk-manager
+          if [[ "$RUNNER_OS" == "Windows" ]]; then APP="$APP.exe"; fi
+          if [[ "$RUNNER_OS" == "Linux" ]]; then
+            dbus-run-session -- xvfb-run -a "$APP" > app.log 2>&1 &
+          else
+            "$APP" > app.log 2>&1 &
+          fi
+          PID=$!
+          sleep 20
+          if ! kill -0 "$PID" 2>/dev/null; then
+            echo "::error::app exited within 20s"
+            cat app.log
+            exit 1
+          fi
+          echo "app still running after 20s"
+          kill "$PID" || true
+          cat app.log
