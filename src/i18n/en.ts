@@ -9,7 +9,7 @@ const en: TranslationKeys = {
 
   statusBar: {
     globalJdk: 'Global JDK',
-    notSet: 'Not set',
+    notSet: 'No global JDK',
     shimNotInstalled: 'Shim not installed:',
     installShim: 'Install shim',
     addToPath: 'Add to PATH to activate:',
@@ -18,6 +18,7 @@ const en: TranslationKeys = {
     themeLight: 'Light',
     langZh: '中文',
     langEn: 'English',
+    newVersion: 'New v{{version}}',
   },
 
   versionList: {
@@ -110,6 +111,14 @@ const en: TranslationKeys = {
     closeBehavior: 'Close Behavior',
     closeBehaviorQuit: 'Quit the application',
     closeBehaviorTray: 'Minimize to system tray',
+    about: 'About',
+    currentVersion: 'Current version v{{version}}',
+    checkUpdate: 'Check for updates',
+    checkingUpdate: 'Checking…',
+    upToDate: "You're up to date",
+    updateAvailable: 'New version v{{version}} available',
+    download: 'Download',
+    checkFailed: 'Update check failed: {{error}}',
   },
 }
 

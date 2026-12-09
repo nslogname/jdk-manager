@@ -29,6 +29,7 @@ sha2 = "0.10"
 hex = "0.4"
 anyhow = "1"
 zip = { version = "9.9.0", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+tauri-plugin-opener = "2.7"
 
 [target.'cfg(target_os = "macos")'.dependencies]
 objc = "0.2"

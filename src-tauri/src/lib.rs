@@ -39,6 +39,7 @@ pub mod shim;
 pub mod source;
 pub mod store;
 pub mod types;
+pub mod update;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -50,6 +51,7 @@ pub fn run() {
             show_main_window(app);
         }))
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_opener::init())
         .setup(|app| {
             cmd::jdk::sync_ide_links();
             setup_tray(app)?;
@@ -81,6 +83,8 @@ pub fn run() {
             cmd::projects::add_project,
             cmd::projects::remove_project,
             cmd::projects::set_project_jdk,
+            cmd::update::check_update,
+            cmd::update::open_release_page,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

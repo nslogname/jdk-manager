@@ -40,6 +40,7 @@ Instead of fragile shell hooks or manually editing `JAVA_HOME` in `.zshrc`, JDK 
 - **Pause / Cancel & Checksum Verification** — Streaming downloads with live progress bars, pause/stop control, and SHA-256 verification.
 - **System Tray Quick Switcher** — Switch global JDK versions directly from the menu bar tray icon and configure close-to-tray behavior.
 - **Custom Install Directory** — Choose where downloaded JDK archives are extracted and stored.
+- **Update Check** — Checks GitHub for a newer release on startup (and on demand in Settings) and links to the download page.
 - **Bilingual UI & Theme Support** — Built-in Simplified Chinese & English localization, plus Light / Dark themes.
 
 ---

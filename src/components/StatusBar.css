@@ -218,3 +218,17 @@
   color: var(--color-accent);
 }
 
+
+.status-bar__update {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 999px;
+  color: var(--color-accent);
+  border: 1px solid color-mix(in srgb, var(--color-accent) 50%, transparent);
+  transition: background var(--duration-fast) var(--ease-out);
+}
+
+.status-bar__update:hover {
+  background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+}

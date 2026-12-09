@@ -7,6 +7,7 @@ import './Settings.css'
 import type { Theme } from '../hooks/useGlobal'
 import type { CloseBehavior } from '../hooks/useConfig'
 import { CopyButton } from './CopyButton'
+import type { UpdateState } from '../hooks/useUpdate'
 
 interface SettingsProps {
   /** Whether the jdkm shim binary is installed */
@@ -31,6 +32,8 @@ interface SettingsProps {
   closeBehavior: CloseBehavior
   /** Callback to update close behavior */
   onSetCloseBehavior: (behavior: CloseBehavior) => Promise<void>
+  /** App version and update-check state */
+  update: UpdateState
 }
 
 export function Settings({
@@ -45,6 +48,7 @@ export function Settings({
   onResetDir,
   closeBehavior,
   onSetCloseBehavior,
+  update,
 }: SettingsProps) {
   const { t } = useTranslation()
   const [shimError, setShimError] = useState<string | null>(null)
@@ -180,6 +184,34 @@ export function Settings({
               <span>{t('settings.closeBehaviorTray')}</span>
             </label>
           </div>
+        </section>
+
+        <section className="settings__section">
+          <h3 className="settings__section-title">{t('settings.about')}</h3>
+          <div className="settings__update-row">
+            {update.currentVersion && (
+              <span className="settings__version">
+                {t('settings.currentVersion', { version: update.currentVersion })}
+              </span>
+            )}
+            <button className="settings__btn-secondary" onClick={update.check} disabled={update.checking}>
+              {update.checking ? t('settings.checkingUpdate') : t('settings.checkUpdate')}
+            </button>
+          </div>
+          {update.error ? (
+            <p className="settings__error">{t('settings.checkFailed', { error: update.error })}</p>
+          ) : update.info?.hasUpdate ? (
+            <div className="settings__update-row">
+              <span className="settings__update-available">
+                {t('settings.updateAvailable', { version: update.info.latestVersion })}
+              </span>
+              <button className="settings__btn-install" onClick={update.openReleasePage}>
+                {t('settings.download')}
+              </button>
+            </div>
+          ) : update.info && (
+            <p className="settings__update-note">{t('settings.upToDate')}</p>
+          )}
         </section>
 
     </aside>

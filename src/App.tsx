@@ -3,6 +3,7 @@ import { useGlobal } from './hooks/useGlobal'
 import { useVersions } from './hooks/useVersions'
 import { useProjects } from './hooks/useProjects'
 import { useConfig } from './hooks/useConfig'
+import { useUpdate } from './hooks/useUpdate'
 import { StatusBar } from './components/StatusBar'
 import { TabBar, type MainTab } from './components/TabBar'
 import { VersionList } from './components/VersionList'
@@ -26,6 +27,7 @@ export default function App() {
   const versions = useVersions(source)
   const projects = useProjects()
   const config = useConfig()
+  const update = useUpdate()
   const [activeTab, setActiveTab] = useState<MainTab>('versions')
   const [showSettings, setShowSettings] = useState(false)
 
@@ -50,6 +52,8 @@ export default function App() {
         onInstallShim={global.installShim}
         onSetTheme={global.setTheme}
         onOpenSettings={() => setShowSettings(s => !s)}
+        newVersion={update.info?.hasUpdate ? update.info.latestVersion : null}
+        onOpenRelease={update.openReleasePage}
       />
 
       <TabBar activeTab={activeTab} onTabChange={setActiveTab} />
@@ -135,6 +139,7 @@ export default function App() {
             onResetDir={() => config.setInstallDir(null)}
             closeBehavior={config.closeBehavior}
             onSetCloseBehavior={config.setCloseBehavior}
+            update={update}
           />
         )}
       </div>

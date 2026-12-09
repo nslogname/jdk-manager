@@ -32,6 +32,10 @@ interface StatusBarProps {
   onInstallShim: () => Promise<void>
   onSetTheme: (theme: Theme) => void
   onOpenSettings: () => void
+  /** Latest release version when newer than the running app, else null */
+  newVersion: string | null
+  /** Open the latest release page in the browser */
+  onOpenRelease: () => void
 }
 
 interface SelectOption {
@@ -168,6 +172,8 @@ export function StatusBar({
   onInstallShim,
   onSetTheme,
   onOpenSettings,
+  newVersion,
+  onOpenRelease,
 }: StatusBarProps) {
   const { t } = useTranslation()
   const [lang, setLangState] = useState<Lang>(getLang)
@@ -210,6 +216,11 @@ export function StatusBar({
       )}
 
       <div className="status-bar__controls" data-tauri-drag-region>
+        {newVersion && (
+          <button className="status-bar__update" onClick={onOpenRelease}>
+            {t('statusBar.newVersion', { version: newVersion })}
+          </button>
+        )}
         <div className="status-bar__indicator" data-tauri-drag-region>
           <span className={`status-bar__dot status-bar__dot--${globalVersion ? 'set' : 'unset'}`} aria-hidden="true" />
           {globalVersion ? (
