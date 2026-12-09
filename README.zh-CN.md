@@ -97,9 +97,9 @@ brew install --cask --no-quarantine nslogname/tap/jdk-manager
 - **Windows**：运行 setup `.exe`。安装包暂未代码签名，SmartScreen 可能拦截，点击「更多信息 → 仍要运行」即可。
 - **Linux**：`sudo apt install ./JDK-Manager-<ver>-linux-amd64.deb`，或给 `.AppImage` 加上可执行权限（`chmod +x`）后直接运行。
 
-然后在应用的「设置」页一键安装 Shim，并将 `~/.jdkm/bin` 加入 `PATH`：
+然后在应用中点击「安装 Shim」，会同时自动把 `~/.jdkm/bin` 加入 `PATH`（Windows 写入用户 `Path`；zsh 写入 `~/.zshrc`；bash 在 macOS 写入 `~/.bash_profile`、Linux 写入 `~/.bashrc`），完成后新开终端即可生效。其他 Shell 或自动配置失败时，可手动设置：
 
-- **macOS / Linux**：添加到 Shell 配置文件（`~/.zshrc`、`~/.bashrc` 等）：
+- **macOS / Linux**：添加到 Shell 配置文件：
   ```bash
   export PATH="$HOME/.jdkm/bin:$PATH"
   ```
@@ -108,6 +108,8 @@ brew install --cask --no-quarantine nslogname/tap/jdk-manager
   [Environment]::SetEnvironmentVariable("Path", "$env:USERPROFILE\.jdkm\bin;" + [Environment]::GetEnvironmentVariable("Path", "User"), "User")
   ```
 
+> **Windows 托盘：** 左键单击托盘图标打开窗口，右键弹出菜单。Windows 11 可能把新图标收进任务栏的 `^` 溢出区，可将其拖到任务栏上常驻显示。
+>
 > **Linux 托盘：** GNOME 默认不显示托盘图标，需要安装 AppIndicator 扩展。若窗口已关闭到托盘，再次启动 JDK Manager 即可唤出窗口。
 
 ### 方式三：源码构建

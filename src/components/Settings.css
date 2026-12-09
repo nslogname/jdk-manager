@@ -135,7 +135,14 @@
   color: var(--color-text-muted);
 }
 
+.settings__code-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+}
+
 .settings__code {
+  flex: 1;
   font-family: 'SF Mono', 'Fira Code', monospace;
   font-size: 11px;
   background: var(--color-surface-raised);

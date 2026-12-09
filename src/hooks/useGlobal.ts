@@ -77,13 +77,15 @@ export function useGlobal(): GlobalState {
   const installShim = useCallback(async () => {
     try {
       await api.installShimFiles()
-      const [shimOk, inPath] = await Promise.all([api.getShimStatus(), api.getShimInPath()])
-      setShimInstalled(shimOk)
-      setShimInPath(inPath)
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e)
       console.error('[installShim] failed:', msg)
       throw e
+    } finally {
+      // Refresh even on failure: the shim may be installed while the PATH update failed.
+      const [shimOk, inPath] = await Promise.all([api.getShimStatus(), api.getShimInPath()])
+      setShimInstalled(shimOk)
+      setShimInPath(inPath)
     }
   }, [])
 

@@ -34,6 +34,22 @@ describe('StatusBar', () => {
     expect(screen.queryByText('Install shim')).not.toBeInTheDocument()
   })
 
+  it('copies the PATH command to the clipboard', async () => {
+    const user = userEvent.setup()
+    render(<StatusBar {...defaultProps} shimInstalled={true} shimInPath={false} />)
+    await user.click(screen.getByRole('button', { name: '复制' }))
+    expect(await navigator.clipboard.readText()).toBe(defaultProps.pathExportLine)
+    expect(screen.getByRole('button', { name: '已复制' })).toBeInTheDocument()
+  })
+
+  it('adds to PATH automatically via onInstallShim', async () => {
+    const onInstallShim = vi.fn()
+    const user = userEvent.setup()
+    render(<StatusBar {...defaultProps} shimInPath={false} onInstallShim={onInstallShim} />)
+    await user.click(screen.getByRole('button', { name: '自动添加' }))
+    expect(onInstallShim).toHaveBeenCalledOnce()
+  })
+
   it('calls onSetTheme when a theme option is selected', async () => {
     const onSetTheme = vi.fn()
     const user = userEvent.setup()

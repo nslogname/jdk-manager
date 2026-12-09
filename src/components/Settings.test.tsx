@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { Settings } from './Settings'
 
 const defaultProps = {
@@ -27,6 +28,13 @@ describe('Settings', () => {
     render(<Settings {...defaultProps} shimInstalled={false} />)
     expect(screen.getByText('✗ 未安装')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: '安装 Shim' })).toBeInTheDocument()
+  })
+
+  it('copies the PATH command to the clipboard', async () => {
+    const user = userEvent.setup()
+    render(<Settings {...defaultProps} shimInPath={false} />)
+    await user.click(screen.getByRole('button', { name: '复制' }))
+    expect(await navigator.clipboard.readText()).toBe(defaultProps.pathExportLine)
   })
 
 })

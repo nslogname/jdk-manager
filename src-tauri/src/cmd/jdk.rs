@@ -257,7 +257,9 @@ pub async fn install_shim_files(app: AppHandle) -> Result<(), String> {
                 .and_then(|e| e.parent().map(|d| d.join(&shim_name)))
         })
         .ok_or_else(|| "jdkm-shim binary not found".to_string())?;
-    shim::install_shim(&dir, &shim_src).map_err(|e| e.to_string())
+    shim::install_shim(&dir, &shim_src).map_err(|e| e.to_string())?;
+    shim::add_bin_to_path(&dir)
+        .map_err(|e| format!("shim installed, but adding it to PATH failed: {e:#}"))
 }
 
 #[tauri::command]

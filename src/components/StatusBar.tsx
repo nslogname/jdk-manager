@@ -9,6 +9,7 @@ import './StatusBar.css'
 import { Theme } from '../hooks/useGlobal'
 import { setLang, getLang, type Lang } from '../i18n'
 import type { JdkSource } from '../lib/tauri'
+import { CopyButton } from './CopyButton'
 
 const SOURCE_I18N_KEY: Record<JdkSource, string> = {
   openjdk: 'versionList.sourceOpenjdk',
@@ -201,6 +202,10 @@ export function StatusBar({
         <div className="status-bar__warning" role="alert" data-tauri-drag-region>
           <span data-tauri-drag-region>{t('statusBar.addToPath')}</span>
           <code className="status-bar__code">{pathExportLine}</code>
+          <CopyButton text={pathExportLine} />
+          <button onClick={onInstallShim} className="status-bar__btn-install">
+            {t('statusBar.addToPathAuto')}
+          </button>
         </div>
       )}
 

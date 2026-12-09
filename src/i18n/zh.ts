@@ -1,11 +1,16 @@
 /** 翻译键结构定义 */
 export interface TranslationKeys {
+  common: {
+    copy: string
+    copied: string
+  }
   statusBar: {
     globalJdk: string
     notSet: string
     shimNotInstalled: string
     installShim: string
     addToPath: string
+    addToPathAuto: string
     themeDark: string
     themeLight: string
     langZh: string
@@ -100,6 +105,11 @@ export interface TranslationKeys {
 
 /** 简体中文 */
 const zh: TranslationKeys = {
+  common: {
+    copy: '复制',
+    copied: '已复制',
+  },
+
   // StatusBar
   statusBar: {
     globalJdk: '全局 JDK',
@@ -107,6 +117,7 @@ const zh: TranslationKeys = {
     shimNotInstalled: 'Shim 未安装：',
     installShim: '安装 Shim',
     addToPath: '添加到 PATH 以激活：',
+    addToPathAuto: '自动添加',
     themeDark: '深色',
     themeLight: '浅色',
     langZh: '中文',

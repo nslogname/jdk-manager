@@ -2,12 +2,18 @@
 import type { TranslationKeys } from './zh'
 
 const en: TranslationKeys = {
+  common: {
+    copy: 'Copy',
+    copied: 'Copied',
+  },
+
   statusBar: {
     globalJdk: 'Global JDK',
     notSet: 'Not set',
     shimNotInstalled: 'Shim not installed:',
     installShim: 'Install shim',
     addToPath: 'Add to PATH to activate:',
+    addToPathAuto: 'Add automatically',
     themeDark: 'Dark',
     themeLight: 'Light',
     langZh: '中文',

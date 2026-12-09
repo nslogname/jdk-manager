@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 import './Settings.css'
 import type { Theme } from '../hooks/useGlobal'
 import type { CloseBehavior } from '../hooks/useConfig'
+import { CopyButton } from './CopyButton'
 
 interface SettingsProps {
   /** Whether the jdkm shim binary is installed */
@@ -107,7 +108,10 @@ export function Settings({
         {!shimInPath && shimInstalled && (
           <div className="settings__path-guide">
             <p className="settings__path-desc">{t('settings.addToProfile')}</p>
-            <code className="settings__code">{pathExportLine}</code>
+            <div className="settings__code-row">
+              <code className="settings__code">{pathExportLine}</code>
+              <CopyButton text={pathExportLine} />
+            </div>
           </div>
         )}
       </section>
