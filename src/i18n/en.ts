@@ -9,7 +9,7 @@ const en: TranslationKeys = {
 
   statusBar: {
     globalJdk: 'Global JDK',
-    notSet: 'Not set',
+    notSet: 'No global JDK',
     shimNotInstalled: 'Shim not installed:',
     installShim: 'Install shim',
     addToPath: 'Add to PATH to activate:',

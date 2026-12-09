@@ -18,6 +18,11 @@ const defaultProps = {
 }
 
 describe('StatusBar', () => {
+  it('says the global JDK is not set when none is selected', () => {
+    render(<StatusBar {...defaultProps} />)
+    expect(screen.getByText('未设置全局 JDK')).toBeInTheDocument()
+  })
+
   it('renders global version when set', () => {
     render(<StatusBar {...defaultProps} globalVersion="21.0.3" />)
     expect(screen.getByText('21.0.3')).toBeInTheDocument()

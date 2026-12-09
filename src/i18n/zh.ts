@@ -122,7 +122,7 @@ const zh: TranslationKeys = {
   // StatusBar
   statusBar: {
     globalJdk: '全局 JDK',
-    notSet: '未设置',
+    notSet: '未设置全局 JDK',
     shimNotInstalled: 'Shim 未安装：',
     installShim: '安装 Shim',
     addToPath: '添加到 PATH 以激活：',
