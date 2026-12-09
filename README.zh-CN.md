@@ -166,6 +166,8 @@ cargo clippy --manifest-path src-tauri/Cargo.toml --workspace --all-targets
 
 JDK 发行版元数据由 [Foojay Disco API](https://github.com/foojayio/discoapi) 提供支持。
 
+感谢 [**LINUX DO**](https://linux.do) 社区佬友们的反馈、建议与支持。
+
 ---
 
 ## 开源协议

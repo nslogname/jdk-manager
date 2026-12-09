@@ -166,6 +166,8 @@ Sincere thanks to the author and contributors of **NVM-Desktop** for pioneering 
 
 JDK version metadata is powered by the [Foojay Disco API](https://github.com/foojayio/discoapi).
 
+Thanks to the [**LINUX DO**](https://linux.do) community for the feedback, suggestions, and support.
+
 ---
 
 ## License
